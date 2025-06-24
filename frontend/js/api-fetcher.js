@@ -1,5 +1,5 @@
 // Configuration
-const API_URL = "http://localhost:5000/api"; // Change if your backend is hosted elsewhere
+const API_URL = "https://sriakshara-backend.onrender.com/api"; // Change if your backend is hosted elsewhere
 
 // 1. Fetch Marquee Announcements
 async function loadLatestMarquee() {
