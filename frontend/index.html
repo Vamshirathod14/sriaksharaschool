@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>Sri Akshara High School - Best School from Nursery to 10th</title>
+
+  <!-- ✅ SEO Meta Tags -->
+  <meta name="description" content="Sri Akshara High School offers quality education from Nursery to 10th Class. Achieve top SSC results with expert faculty, smart classrooms, and strong values." />
+  <meta name="keywords" content="Sri Akshara High School, Best School in [Your City], SSC Results, School Admissions, Nursery to 10th, English Medium School" />
+  <meta name="author" content="Vamshi R, V Soft" />
+  <meta name="robots" content="index, follow" />
+
+  <!-- ✅ Social Media Preview -->
+  <meta property="og:title" content="Sri Akshara High School" />
+  <meta property="og:description" content="Top SSC results | Smart Classrooms | Experienced Faculty | Admissions Open!" />
+  <meta property="og:url" content="https://www.aksharaedu.in/" />
+  <meta property="og:type" content="website" />
+
+  <!-- ✅ Favicon -->
+  <link rel="icon" type="image/x-icon" href="./assets/sri_akshara_favicon.ico" />
+
+  <!-- ✅ Stylesheets -->
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+</head>
+
+<body>
+  <!-- Header with Logo and Marquee -->
+  <header class="school-header">
+    <div class="logo-container">
+      <img src="assets/Sri_Akshara_School_Logo.png" alt="Sri Akshara High School Logo" class="logo">
+      <div class="school-name">
+        <h1>SRI AKSHARA HIGH SCHOOL</h1>
+        <p>Recognised by the Govt. of Telangana (Reg.No.RR-MHWM-016-0006)</p>
+      </div>
+    </div>
+     <marquee behavior="scroll" direction="left" class="announcement-marquee" id="liveMarquee">
+  Loading announcements...
+</marquee>
+  </header>
+
+  <!-- Navigation -->
+   <nav class="main-nav">
+  <div class="nav-container">
+    <div class="logo-text">Sri Akshara</div>
+    <button class="menu-toggle" id="menuToggle">&#9776;</button>
+  </div>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="#home" class="active">Home</a></li>
+    <li><a href="#about">About Us</a></li>
+    <li><a href="#facilities">Facilities</a></li>
+    <li><a href="#gallery">Gallery</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+
+  <!-- Carousel Slides -->
+  <section class="carousel-container" id="home">
+    <div class="carousel">
+      <div class="slide active">
+        <img src="assets/building.jpg" alt="School Building">
+      </div>
+      <div class="slide">
+        <img src="assets/childrens.JPG" alt="Smart Classroom">
+      </div>
+      <div class="slide">
+        <img src="assets/playground.jpg" alt="Sports Activities">
+      </div>
+       
+    </div>
+    <button class="carousel-btn prev" onclick="moveSlide(-1)">&#10094;</button>
+    <button class="carousel-btn next" onclick="moveSlide(1)">&#10095;</button>
+  </section>
+
+  <!-- Call-to-Action Buttons -->
+  <section class="cta-section">
+    <button class="cta-button enroll-now">Enroll Now</button>
+    <button class="cta-button explore-campus">Explore Our Campus</button>
+     <button class="cta-button meet-toppers">Meet Our Toppers</button>
+
+  <!-- Modal Box for Toppers -->
+  <div id="topperModal" class="modal">
+    <div class="modal-content">
+      <span class="close">&times;</span>
+      <img src="assets/download.jpeg" alt="Topper Students" width="100%">
+      <div class="topper-list">
+        <h3>Top Performing Students (2024–2025)</h3>
+        <ul>
+          <li>👩‍🎓 Ananya Reddy – 98.4%</li>
+          <li>👨‍🎓 Rahul Sharma – 97.8%</li>
+          <li>👩‍🎓 Priya Das – 97.3%</li>
+          <li>👨‍🎓 Arjun Mehta – 96.9%</li>
+          <li>👩‍🎓 Sneha Patil – 96.5%</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  </section>
+
+  <!-- About Us Section -->
+  <section class="about-section" id="about">
+    <h2>About Our School</h2>
+    <p>Sri Akshara High School is a premier educational institution committed to providing quality education with modern facilities and experienced faculty.</p>
+    <div class="about-features">
+      <div class="feature">
+        <i class="fas fa-chalkboard-teacher"></i>
+        <h3>Qualified Teachers</h3>
+      </div>
+      <div class="feature">
+        <i class="fas fa-laptop"></i>
+        <h3>Smart Classrooms</h3>
+      </div>
+      <div class="feature">
+        <i class="fas fa-running"></i>
+        <h3>Sports Facilities</h3>
+      </div>
+    </div>
+  </section>
+
+  <!-- Facilities Section -->
+  <section class="facilities-section" id="facilities">
+    <h2>Our Facilities</h2>
+    <div class="facilities-grid">
+      <div class="facility">
+        <img src="assets/calssroom.jpeg" alt="Smart Class">
+        <h3>Our Classroom</h3>
+      </div>
+      <div class="facility">
+        <img src="assets/library.png" alt="Library">
+        <h3>Well-stocked Library</h3>
+      </div>
+      <div class="facility">
+        <img src="assets/playground.jpg" alt="Playground">
+        <h3>Spacious Playground</h3>
+      </div>
+      <div class="facility">
+        <img src="assets/transport.jpg" alt="Yoga">
+        <h3>Safe Transport</h3>
+      </div>
+    </div>
+  </section>
+
+  <!-- Gallery Section -->
+   <section class="gallery-section" id="gallery">
+  <h2>Gallery</h2>
+  <div class="gallery-grid" id="galleryContainer">
+    <!-- Dynamic content will load here -->
+  </div>
+</section>
+
+  <!-- Contact Section -->
+  <section class="contact-section" id="contact">
+    <h2>Contact Us</h2>
+    <div class="contact-container">
+      <div class="contact-info">
+        <h3>Address</h3>
+        <p>Mansanpally Road, Maheshwaram, R.R. Dist. 501359</p>
+        <h3>Phone Numbers</h3>
+        <p><i class="fas fa-phone"></i> 8801919395</p>
+        <p><i class="fas fa-phone"></i> 9700837774</p>
+      </div>
+      <form class="contact-form">
+        <input type="text" placeholder="Your Name" required>
+        <input type="email" placeholder="Your Email" required>
+        <input type="tel" placeholder="Phone Number">
+        <textarea placeholder="Your Message" required></textarea>
+        <button type="submit">Send Message</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Floating WhatsApp and Call Buttons -->
+  <div class="floating-buttons">
+    <a href="https://wa.me/918801919395" class="whatsapp-button">
+      <i class="fab fa-whatsapp"></i>
+    </a>
+    <a href="tel:8801919395" class="call-button">
+      <i class="fas fa-phone"></i>
+    </a>
+  </div>
+
+  <!-- Footer -->
+  <footer class="school-footer">
+    <div class="footer-container">
+      <div class="footer-section quick-links">
+        <h3>Quick Links</h3>
+        <ul>
+          <li><a href="#home">Home</a></li>
+          <li><a href="#about">About Us</a></li>
+          <li><a href="#facilities">Facilities</a></li>
+          <li><a href="#gallery">Gallery</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      </div>
+      
+      <div class="footer-section address">
+        <h3>Address</h3>
+        <p>Mansanpally Road, Maheshwaram, R.R. Dist. 501359</p>
+        <p><i class="fas fa-phone"></i> 8801919395, 9700837774</p>
+        <p>
+        📍 <a href="https://www.google.com/maps/place/Mansanpally+Rd,+Maheshwaram,+Telangana+501359" target="_blank">
+          View on Google Maps
+        </a>
+      </p>
+      </div>
+      
+      <div class="footer-section social-media">
+        <h3>Connect With Us</h3>
+        <div class="social-icons">
+          <a href="#"><i class="fab fa-facebook"></i></a>
+          <a href="#"><i class="fab fa-twitter"></i></a>
+          <a href="https://www.instagram.com/sriaksharahighschool/?utm_source=ig_web_button_share_sheet"><i class="fab fa-instagram"></i></a>
+          <a href="#"><i class="fab fa-youtube"></i></a>
+        </div>
+      </div>
+    </div>
+    
+    <div class="footer-bottom">
+      <p>&copy; 2025 Sri Akshara High School. All Rights Reserved.</p>
+        <div class="developer-branding" style="text-align: center; margin-top: 10px;">
+  <img src="assets/vsoft-logo.png" alt="V Soft Logo" style="height: 40px;"><br>
+  <small>
+    Designed & Developed by <strong>V Soft</strong><br>
+    📞 <a href="tel:9014243908" style="text-decoration: none; color: inherit;">9014243908</a>
+  </small>
+</div>
+
+
+    </div>
+  </footer>
+
+  <script src="js/main.js"></script>
+  <script src="js/carousel.js"></script>
+  <script src="js/api-fetcher.js"></script>
+
+</body>
+</html>
