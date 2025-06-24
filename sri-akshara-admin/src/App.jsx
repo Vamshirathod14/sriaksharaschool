@@ -3,7 +3,7 @@ import Navbar from './components/Navbar'
 import Dashboard from './pages/Dashboard'
 import Announcements from './pages/Announcements'
 import Gallery from './pages/Gallery'
-import Settings from './pages/Settings'
+import Settings from './pages/settings'
 
 function App() {
   return (
