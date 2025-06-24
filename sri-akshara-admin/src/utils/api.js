@@ -1,6 +1,6 @@
 import axios from 'axios'
 
-const API_BASE_URL = 'http://localhost:5000/api' // Change to your backend URL
+const API_BASE_URL = 'https://sriakshara-backend.onrender.com/api' // Change to your backend URL
 
 export const getAnnouncements = async () => {
   const response = await axios.get(`${API_BASE_URL}/announcements`)
