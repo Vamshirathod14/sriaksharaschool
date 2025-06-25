@@ -313,7 +313,7 @@
     // Fetch marquee text from backend
     async function fetchMarqueeText() {
       try {
-        const response = await fetch('http://localhost:5000/api/marquee');
+        const response = await fetch('https://sriakshara-backend.onrender.com/api/marquee');
         const data = await response.json();
         const marqueeElement = document.getElementById('liveMarquee');
         
@@ -331,7 +331,7 @@
     // Fetch gallery images from backend
     async function fetchGalleryImages() {
       try {
-        const response = await fetch('http://localhost:5000/api/images');
+        const response = await fetch('https://sriakshara-backend.onrender.com/api/images');
         const images = await response.json();
         const galleryContainer = document.getElementById('galleryContainer');
         
@@ -344,7 +344,7 @@
             const imgElement = document.createElement('div');
             imgElement.className = 'gallery-item';
             imgElement.innerHTML = `
-              <img src="http://localhost:5000/uploads/${image.filename}" alt="School activity" loading="lazy">
+              <img src="https://sriakshara-backend.onrender.com/uploads/${image.filename}" alt="School activity" loading="lazy">
             `;
             galleryContainer.appendChild(imgElement);
           });
