@@ -1,0 +1,145 @@
+body {
+  margin: 0;
+  font-family: 'Segoe UI', sans-serif;
+  background-color: #f5f9ff;
+  color: #333;
+}
+
+.about-header {
+  background-color: #0d47a1;
+  color: #fff;
+  padding: 20px;
+  text-align: center;
+}
+
+.about-logo-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.about-logo {
+  height: 80px;
+  margin-right: 20px;
+}
+
+.about-school-text h1 {
+  margin: 0;
+  font-size: 28px;
+}
+
+.about-school-text p {
+  margin: 4px 0 0;
+  font-size: 14px;
+}
+
+.about-main {
+  max-width: 900px;
+  margin: 40px auto;
+  padding: 20px;
+}
+
+.about-main h2 {
+  font-size: 32px;
+  color: #0d47a1;
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.about-main p {
+  font-size: 18px;
+  line-height: 1.6;
+  margin-bottom: 20px;
+}
+
+.about-image-section {
+  text-align: center;
+  margin: 30px 0;
+}
+
+.about-image-section img {
+  max-width: 100%;
+  border-radius: 10px;
+  box-shadow: 0 0 12px rgba(0, 0, 0, 0.1);
+}
+
+.about-back-btn {
+  text-align: center;
+  margin-top: 30px;
+}
+
+.about-back-btn a {
+  background-color: #0d47a1;
+  color: white;
+  padding: 10px 25px;
+  text-decoration: none;
+  border-radius: 6px;
+}
+
+.about-back-btn a:hover {
+  background-color: #093a85;
+}
+
+.about-footer {
+  background-color: #0d47a1;
+  color: #fff;
+  padding: 30px 20px 10px;
+}
+
+.about-footer-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 30px;
+  max-width: 1100px;
+  margin: auto;
+}
+
+.about-footer-column h4 {
+  margin-bottom: 10px;
+  border-bottom: 1px solid #fff;
+  padding-bottom: 5px;
+}
+
+.about-footer-column ul {
+  list-style: none;
+  padding: 0;
+}
+
+.about-footer-column ul li {
+  margin-bottom: 8px;
+}
+
+.about-footer-column ul li a {
+  color: #fff;
+  text-decoration: none;
+}
+
+.about-footer-column a:hover {
+  text-decoration: underline;
+}
+
+.about-social-icons a {
+  color: white;
+  font-size: 20px;
+  margin-right: 10px;
+}
+
+.about-footer-bottom {
+  text-align: center;
+  padding-top: 15px;
+  border-top: 1px solid #fff;
+  margin-top: 30px;
+}
+
+.about-developer img {
+  height: 40px;
+  margin-top: 10px;
+}
+
+.about-developer small {
+  display: block;
+  margin-top: 8px;
+  font-size: 14px;
+}
