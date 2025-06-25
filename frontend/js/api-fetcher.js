@@ -1,57 +1,51 @@
-// Configuration
-const API_URL = "https://sriakshara-backend.onrender.com/api"; // Change if your backend is hosted elsewhere
+// api-fetcher.js - Updated to work with the admin panel backend
 
-// 1. Fetch Marquee Announcements
-async function loadLatestMarquee() {
-  const marquee = document.getElementById("liveMarquee");
-  
+// Base API URL - Update this to your production URL when deploying
+const API_BASE_URL = 'http://localhost:5000/api';
+
+/**
+ * Fetches and updates the marquee text from the backend
+ */
+async function fetchAndUpdateMarquee() {
   try {
-    // Show loading state
-    marquee.textContent = "Loading announcement...";
+    const response = await fetch(`${API_BASE_URL}/marquee`);
     
-    const response = await fetch(`${API_URL}/announcements/latest`); // Note new endpoint
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+    
     const data = await response.json();
+    const marqueeElement = document.getElementById('liveMarquee');
     
-    if (data.text) {
-      marquee.textContent = data.text;
+    if (data.text && data.text.trim() !== '') {
+      marqueeElement.textContent = data.text;
     } else {
-      marquee.textContent = "Admissions Open! Call 8801919395 for details.";
+      // Fallback marquee text if empty response
+      marqueeElement.textContent = 'Admissions Open for 2024-25 Academic Year | Call 8801919395 for details';
     }
   } catch (error) {
-    console.error("Failed to load announcement:", error);
-    marquee.textContent = "Admissions Open! Call 8801919395 for details.";
+    console.error('Error fetching marquee text:', error);
+    // Fallback marquee text if API fails
+    document.getElementById('liveMarquee').textContent = 'Admissions Open for 2024-25 Academic Year | Call 8801919395 for details';
   }
 }
 
-// Initialize when page loads
-document.addEventListener("DOMContentLoaded", () => {
-  loadLatestMarquee();
-  
-  // Optional: Refresh every 5 minutes
-  setInterval(loadLatestMarquee, 5 * 60 * 1000);
-});
-
-
-// 2. Initialize when page loads
-document.addEventListener("DOMContentLoaded", () => {
-  loadMarquee();
-  
-  // Refresh announcements every 30 seconds
-  setInterval(loadMarquee, 30000);
-});
-// 2. Fetch Gallery Images
-
-
-// Function to display gallery images
-async function loadGallery() {
+/**
+ * Fetches and displays gallery images from the backend
+ */
+async function fetchAndDisplayGallery() {
   const galleryContainer = document.getElementById('galleryContainer');
   
   try {
     // Show loading state
-    galleryContainer.innerHTML = '<div class="loading">Loading gallery...</div>';
+    galleryContainer.innerHTML = `
+      <div class="loading-spinner">
+        <img src="assets/loading.gif" alt="Loading gallery content" class="spinner-img">
+        <p>Loading gallery...</p>
+      </div>
+    `;
     
-    // Fetch images from API
-    const response = await fetch(`${API_URL}/gallery`);
+    const response = await fetch(`${API_BASE_URL}/images`);
     
     if (!response.ok) {
       throw new Error(`HTTP error! status: ${response.status}`);
@@ -59,54 +53,76 @@ async function loadGallery() {
     
     const images = await response.json();
     
-    if (!Array.isArray(images)) {
-      throw new Error('Invalid data received from server');
-    }
-    
-    // Clear previous content
+    // Clear loading spinner
     galleryContainer.innerHTML = '';
     
-    if (images.length === 0) {
-      galleryContainer.innerHTML = '<div class="empty">No images found in gallery</div>';
-      return;
+    if (images.length > 0) {
+      // Create gallery items for each image
+      images.forEach(image => {
+        const imgElement = document.createElement('div');
+        imgElement.className = 'gallery-item';
+        imgElement.innerHTML = `
+          <img src="${API_BASE_URL}/uploads/${image.filename}" alt="School activity" loading="lazy">
+        `;
+        galleryContainer.appendChild(imgElement);
+      });
+    } else {
+      // Show default images if no images are returned
+      showDefaultGallery();
     }
-    
-    // Create and append image elements
-    images.forEach(image => {
-      const imgElement = document.createElement('div');
-      imgElement.className = 'gallery-item';
-      
-      const imgTag = document.createElement('img');
-      imgTag.src = image.url;
-      imgTag.alt = image.caption || 'School activity';
-      imgTag.loading = 'lazy';
-      
-      imgElement.appendChild(imgTag);
-      
-      if (image.caption) {
-        const captionElement = document.createElement('p');
-        captionElement.textContent = image.caption;
-        imgElement.appendChild(captionElement);
-      }
-      
-      galleryContainer.appendChild(imgElement);
-    });
-    
   } catch (error) {
-    console.error('Failed to load gallery:', error);
-    galleryContainer.innerHTML = `
-      <div class="error">
-        <p>Failed to load gallery. Please try again later.</p>
-        <button onclick="loadGallery()">Retry</button>
-      </div>
-    `;
+    console.error('Error fetching gallery images:', error);
+    showDefaultGallery();
   }
 }
 
-// Initialize when page loads
-document.addEventListener('DOMContentLoaded', () => {
-  loadGallery();
+/**
+ * Displays default gallery images when API fails or returns empty
+ */
+function showDefaultGallery() {
+  const galleryContainer = document.getElementById('galleryContainer');
+  galleryContainer.innerHTML = `
+    <div class="gallery-item">
+      <img src="assets/childrens.JPG" alt="Students in classroom">
+    </div>
+    <div class="gallery-item">
+      <img src="assets/playground.jpg" alt="School playground">
+    </div>
+    <div class="gallery-item">
+      <img src="assets/building.jpg" alt="School building">
+    </div>
+    <div class="gallery-item">
+      <img src="assets/calssroom.jpeg" alt="Classroom facility">
+    </div>
+  `;
+}
+
+/**
+ * Initializes all dynamic content
+ */
+function initializeDynamicContent() {
+  // Fetch and update marquee text immediately
+  fetchAndUpdateMarquee();
   
-  // Refresh gallery every 30 seconds
-  setInterval(loadGallery, 30000);
-});
+  // Then refresh every 5 minutes
+  setInterval(fetchAndUpdateMarquee, 300000);
+  
+  // Fetch and display gallery images
+  fetchAndDisplayGallery();
+  
+  // You can add more dynamic content initializers here as needed
+}
+
+// Initialize when DOM is fully loaded
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initializeDynamicContent);
+} else {
+  initializeDynamicContent();
+}
+
+// Export functions for testing/modular use (if needed)
+export {
+  fetchAndUpdateMarquee,
+  fetchAndDisplayGallery,
+  initializeDynamicContent
+};
