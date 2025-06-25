@@ -52,7 +52,7 @@ function App() {
   const fetchMarqueeText = async () => {
     try {
       setLoading(prev => ({ ...prev, marquee: true }));
-      const response = await axios.get('http://localhost:5000/api/marquee');
+      const response = await axios.get('https://sriakshara-backend.onrender.com/api/marquee');
       setMarqueeText(response.data.text);
       setLoading(prev => ({ ...prev, marquee: false }));
     } catch (error) {
@@ -69,7 +69,7 @@ function App() {
   const fetchImages = async () => {
     try {
       setLoading(prev => ({ ...prev, images: true }));
-      const response = await axios.get('http://localhost:5000/api/images');
+      const response = await axios.get('https://sriakshara-backend.onrender.com/api/images');
       setImages(response.data);
       setLoading(prev => ({ ...prev, images: false }));
     } catch (error) {
@@ -87,7 +87,7 @@ function App() {
     e.preventDefault();
     try {
       setLoading(prev => ({ ...prev, marquee: true }));
-      await axios.post('http://localhost:5000/api/marquee', { text: marqueeText });
+      await axios.post('https://sriakshara-backend.onrender.com/api/marquee', { text: marqueeText });
       setSnackbar({
         open: true,
         message: 'Marquee text updated successfully!',
@@ -126,7 +126,7 @@ function App() {
       const formData = new FormData();
       formData.append('image', imageFile);
 
-      await axios.post('http://localhost:5000/api/images', formData, {
+      await axios.post('https://sriakshara-backend.onrender.com/api/images', formData, {
         headers: {
           'Content-Type': 'multipart/form-data'
         }
@@ -156,7 +156,7 @@ function App() {
   try {
     setLoading(prev => ({ ...prev, images: true }));
     
-    const response = await axios.delete(`http://localhost:5000/api/images/${id}`);
+    const response = await axios.delete(`https://sriakshara-backend.onrender.com/api/images/${id}`);
     
     if (response.status === 200) {
       setImages(prev => prev.filter(img => img._id !== id));
@@ -345,7 +345,7 @@ function App() {
                         <CardMedia
                           component="img"
                           height="200"
-                          image={`http://localhost:5000/uploads/${image.filename}`}
+                          image={`https://sriakshara-backend.onrender.com/uploads/${image.filename}`}
                           alt="Gallery image"
                           className="card-media"
                           sx={{ objectFit: 'cover' }}
