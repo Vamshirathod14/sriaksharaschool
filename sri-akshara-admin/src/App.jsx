@@ -50,7 +50,7 @@ export default function App() {
   const fetchMarquee = async () => {
     try {
       setLoading(p => ({ ...p, marquee: true }));
-      const { data } = await axios.get('http://localhost:5000/api/marquee');
+      const { data } = await axios.get('https://sriakshara-backend.onrender.com/api/marquee');
       setMarqueeText(data.text);
     } catch { showSnack('Failed to load marquee', 'error'); }
     finally { setLoading(p => ({ ...p, marquee: false })); }
@@ -59,7 +59,7 @@ export default function App() {
     e.preventDefault();
     try {
       setLoading(p => ({ ...p, marquee: true }));
-      await axios.post('http://localhost:5000/api/marquee', { text: marqueeText });
+      await axios.post('https://sriakshara-backend.onrender.com/api/marquee', { text: marqueeText });
       showSnack('Marquee updated!');
     } catch { showSnack('Error saving marquee', 'error'); }
     finally { setLoading(p => ({ ...p, marquee: false })); }
@@ -69,7 +69,7 @@ export default function App() {
   const fetchImages = async () => {
     try {
       setLoading(p => ({ ...p, images: true }));
-      const { data } = await axios.get('http://localhost:5000/api/images');
+      const { data } = await axios.get('https://sriakshara-backend.onrender.com/api/images');
       setImages(data);
     } catch { showSnack('Failed to load images', 'error'); }
     finally { setLoading(p => ({ ...p, images: false })); }
@@ -87,7 +87,7 @@ export default function App() {
     try {
       setLoading(p => ({ ...p, images: true }));
       const fd = new FormData(); fd.append('image', imageFile);
-      await axios.post('http://localhost:5000/api/images', fd,
+      await axios.post('https://sriakshara-backend.onrender.com/api/images', fd,
         { headers: { 'Content-Type': 'multipart/form-data' } });
       setImageFile(null); setImagePreview(''); fetchImages();
       showSnack('Image uploaded!');
@@ -97,7 +97,7 @@ export default function App() {
   const deleteImage = async id => {
     try {
       setLoading(p => ({ ...p, images: true }));
-      await axios.delete(`http://localhost:5000/api/images/${id}`);
+      await axios.delete(`https://sriakshara-backend.onrender.com/api/images/${id}`);
       setImages(imgs => imgs.filter(i => i._id !== id));
       showSnack('Image deleted');
     } catch { showSnack('Delete failed', 'error'); }
@@ -112,7 +112,7 @@ export default function App() {
     e.preventDefault();
     try {
       setLoading(p => ({ ...p, examTimetable: true }));
-      await axios.post('http://localhost:5000/api/exam-timetable', {
+      await axios.post('https://sriakshara-backend.onrender.com/api/exam-timetable', {
         class: selectedClass, examType, subjects: examSubjects
       });
       showSnack('Timetable saved!');
@@ -124,7 +124,7 @@ export default function App() {
     if (!cls) return;
     try {
       setLoading(p => ({ ...p, examTimetable: true }));
-      const { data } = await axios.get(`http://localhost:5000/api/exam-timetable/${cls}`);
+      const { data } = await axios.get(`https://sriakshara-backend.onrender.com/api/exam-timetable/${cls}`);
       if (data) {
         setExamType(data.examType || '');
         setExamSubjects(data.subjects || [{ date: '', subject: '', startTime: '', endTime: '' }]);
@@ -207,7 +207,7 @@ export default function App() {
                     <Card>
                       <CardMedia
                         component="img" height="180"
-                        image={`http://localhost:5000/uploads/${img.filename}`} />
+                        image={`https://sriakshara-backend.onrender.com/uploads/${img.filename}`} />
                       <CardContent>
                         <Typography variant="body2">
                           {new Date(img.createdAt).toLocaleDateString()}
