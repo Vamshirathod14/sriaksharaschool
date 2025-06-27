@@ -1,17 +1,24 @@
-require('dotenv').config();
+ require('dotenv').config();
 const express = require('express');
 const mongoose = require('mongoose');
 const cors = require('cors');
 const path = require('path');
 const multer = require('multer');
+// Add after other routes
+const examTimetableRoutes = require('./routes/examTimetable');
+
 
 const app = express();
+app.use(cors());
+app.use(express.json());
 
 // Middleware
+app.use('/api/exam-timetable', examTimetableRoutes);
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ limit: '10mb', extended: true }));
 app.use(cors());
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+ 
 
 // MongoDB Connection
 mongoose.connect(process.env.MONGODB_URI, {
