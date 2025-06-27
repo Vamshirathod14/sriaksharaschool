@@ -155,7 +155,7 @@
       return `${day}/${month}/${year}`;
     }
 
-    fetch('http://localhost:5000/api/marquee')
+    fetch('https://sriakshara-backend.onrender.com/api/marquee')
       .then(res => res.json())
       .then(data => {
         document.getElementById('liveMarquee').textContent = data.text || 'Admissions Open for 2024–25 | Contact: 8801919395';
@@ -174,7 +174,7 @@
       loading.style.display = 'block';
 
       try {
-        const res = await fetch(`http://localhost:5000/api/exam-timetable/${cls}`);
+        const res = await fetch(`https://sriakshara-backend.onrender.com/api/exam-timetable/${cls}`);
         const data = await res.json();
 
         if (!data || !data.subjects || data.subjects.length === 0) {
