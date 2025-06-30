@@ -6,7 +6,9 @@ const subjectSchema = new mongoose.Schema({
   startTime: String,
   endTime: String,
   minMarks: Number,
-  maxMarks: Number
+  maxMarks: Number,
+  endTime: String
+ 
 });
 
 const examTimetableSchema = new mongoose.Schema({
@@ -17,4 +19,8 @@ const examTimetableSchema = new mongoose.Schema({
   timestamps: true
 });
 
+ 
 module.exports = mongoose.model('ExamTimetable', examTimetableSchema);
+ 
+module.exports = mongoose.model('ExamTimetable', examTimetableSchema);
+

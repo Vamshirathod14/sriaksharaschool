@@ -33,12 +33,16 @@ router.get('/', async (req, res) => {
 });
 
 // GET - By class
-// In your backend route file (probably routes/examTimetable.js)
 router.get('/:class', async (req, res) => {
   try {
-    // Add sorting by createdAt in descending order to get the latest document
+    // Combine both approaches: find most recent document for the class
     const timetable = await ExamTimetable.findOne({ class: req.params.class })
       .sort({ createdAt: -1 }); // This ensures you get the most recent document
+    
+    if (!timetable) {
+      return res.status(404).json({ message: 'Timetable not found' });
+    }
+    
     res.json(timetable);
   } catch (err) {
     res.status(500).json({ message: err.message });
@@ -46,8 +50,7 @@ router.get('/:class', async (req, res) => {
 });
 
 // DELETE - Delete timetable
-// Make sure you have this in your backend routes
- router.delete('/:id', async (req, res) => {
+router.delete('/:id', async (req, res) => {
   try {
     const deletedTimetable = await ExamTimetable.findByIdAndDelete(req.params.id);
     if (!deletedTimetable) {

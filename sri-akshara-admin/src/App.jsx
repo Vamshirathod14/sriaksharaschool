@@ -48,7 +48,6 @@ export default function App() {
   const [events, setEvents] = useState([
     { title: '', date: '', description: '' },
     { title: '', date: '', description: '' }
-    
   ]);
 
   /* ---------- loading & notifications ---------- */
@@ -221,7 +220,7 @@ export default function App() {
   const fetchEvents = async () => {
     try {
       setLoading(p => ({ ...p, events: true }));
-      const { data } = await axios.get('http://localhost:5000/api/events');
+      const { data } = await axios.get('https://sriakshara-backend.onrender.com/api/events');
       if (data && data.length > 0) {
         const filledEvents = [...data];
         while (filledEvents.length < 2) {
@@ -417,7 +416,7 @@ export default function App() {
                     sx={{ position: 'absolute', top: 8, right: 8 }}
                     color="error"
                   >
-                     
+                    <DeleteIcon />
                   </IconButton>
 
                   <Box sx={{ display: 'flex', gap: 2, mb: 2, flexWrap: 'wrap' }}>
@@ -448,21 +447,6 @@ export default function App() {
                         const arr = [...examSubjects]; arr[i].endTime = e.target.value; setExamSubjects(arr);
                       }} fullWidth />
                   </Box>
-
-                  <Box sx={{ display: 'flex', gap: 2 }}>
-                    <TextField
-                      label="Min Marks" type="number"
-                      value={row.minMarks || ''}
-                      onChange={e => {
-                        const arr = [...examSubjects]; arr[i].minMarks = Number(e.target.value); setExamSubjects(arr);
-                      }} fullWidth />
-                    <TextField
-                      label="Max Marks" type="number"
-                      value={row.maxMarks || ''}
-                      onChange={e => {
-                        const arr = [...examSubjects]; arr[i].maxMarks = Number(e.target.value); setExamSubjects(arr);
-                      }} fullWidth />
-                  </Box>
                 </Box>
               ))}
 
@@ -472,17 +456,16 @@ export default function App() {
                 {loading.examTimetable ? <CircularProgress size={24} /> : 'Save Timetable'}
               </Button>
               {currentTimetableId && (
-  <Button 
-    onClick={() => setDeleteDialogOpen(true)} 
-    color="error" 
-    variant="outlined" 
-    sx={{ ml: 2 }}
-    disabled={loading.deleteTimetable}
-  >
-    Delete Timetable
-  </Button>
-)}
-
+                <Button 
+                  onClick={() => setDeleteDialogOpen(true)} 
+                  color="error" 
+                  variant="outlined" 
+                  sx={{ ml: 2 }}
+                  disabled={loading.deleteTimetable}
+                >
+                  Delete Timetable
+                </Button>
+              )}
             </form>
           </Paper>
         )}
