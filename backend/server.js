@@ -4,14 +4,25 @@ const mongoose = require('mongoose');
 const cors = require('cors');
 const path = require('path');
 const multer = require('multer');
+const csv = require('csv-parser');
 
+// Add after other routes
+const examTimetableRoutes = require('./routes/examTimetable');
+const studentRoutes = require('./routes/students');
+ const eventRoutes = require('./routes/events');
 const app = express();
+app.use(cors());
+app.use(express.json());
 
 // Middleware
+app.use('/api/events', eventRoutes);
+app.use('/api/students', studentRoutes);
+app.use('/api/exam-timetable', examTimetableRoutes);
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ limit: '10mb', extended: true }));
 app.use(cors());
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+ 
 
 // MongoDB Connection
 mongoose.connect(process.env.MONGODB_URI, {

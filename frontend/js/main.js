@@ -95,3 +95,63 @@ if (enrollBtn) {
       }
     });
   });
+document.addEventListener('DOMContentLoaded', () => {
+    const animateOnScroll = () => {
+      const elements = document.querySelectorAll('[data-aos]');
+      elements.forEach(el => {
+        const rect = el.getBoundingClientRect();
+        const isVisible = rect.top < window.innerHeight * 0.8;
+        if (isVisible) {
+          el.classList.add('aos-animate');
+        }
+      });
+    };
+    
+    window.addEventListener('scroll', animateOnScroll);
+    animateOnScroll(); // Run once on load
+  });
+function formatEventDate(dateStr) {
+    const date = new Date(dateStr);
+    if (isNaN(date)) return dateStr;
+    const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+    return date.toLocaleDateString('en-US', options);
+  }
+
+  function loadEvents() {
+    fetch('http://localhost:5000/api/events')
+      .then(res => res.json())
+      .then(events => {
+        const container = document.getElementById('eventsContainer');
+        container.innerHTML = '';
+        
+        if (!events || events.length === 0) {
+          container.innerHTML = '<p class="text-center">No upcoming events</p>';
+          return;
+        }
+
+        events.slice(0, 2).forEach(event => {
+          const eventHtml = `
+            <div class="col-md-4 mb-4">
+              <div class="card h-100">
+                <div class="card-body">
+                  <h5 class="card-title">${event.title || 'Event'}</h5>
+                  <h6 class="card-subtitle mb-2 text-muted">
+                    ${formatEventDate(event.date)}
+                  </h6>
+                  <p class="card-text">${event.description || 'Event details coming soon'}</p>
+                </div>
+              </div>
+            </div>
+          `;
+          container.insertAdjacentHTML('beforeend', eventHtml);
+        });
+      })
+      .catch(err => {
+        console.error('Error loading events:', err);
+        document.getElementById('eventsContainer').innerHTML = 
+          '<p class="text-danger text-center">Failed to load events</p>';
+      });
+  }
+
+  // Call this when page loads
+  loadEvents();

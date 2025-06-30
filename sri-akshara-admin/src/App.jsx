@@ -1,368 +1,378 @@
+// App.jsx – Marquee ✔ | Gallery ✔ | Exam Timetable ✔ | Events ✔
 import { useState, useEffect } from 'react';
 import axios from 'axios';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  Container,
-  Typography,
-  TextField,
-  Button,
-  Grid,
-  Card,
-  CardContent,
-  CardMedia, // Added this import
-  IconButton,
-  Box,
-  CircularProgress,
-  Snackbar,
-  Alert,
-  Paper,
-  Tabs,
-  Tab
+  Container, Typography, TextField, Button, Grid, Card, CardContent,
+  CardMedia, IconButton, Box, CircularProgress, Snackbar, Alert, Paper,
+  Tabs, Tab, Select, MenuItem, Dialog, DialogActions, DialogContent,
+  DialogContentText, DialogTitle, List, ListItem
 } from '@mui/material';
 import {
-  Delete as DeleteIcon,
-  Save as SaveIcon,
   Announcement as AnnouncementIcon,
   Image as ImageIcon,
-  CloudUpload as UploadIcon
+  EventNote as ExamIcon,
+  Event as EventIcon,
+  CloudUpload as UploadIcon,
+  Delete as DeleteIcon,
+  Save as SaveIcon
 } from '@mui/icons-material';
 import './App.css';
 
-function App() {
+export default function App() {
+  /* ---------- states ---------- */
   const [activeTab, setActiveTab] = useState(0);
+  
+  // Marquee
   const [marqueeText, setMarqueeText] = useState('');
+  
+  // Gallery
   const [images, setImages] = useState([]);
   const [imageFile, setImageFile] = useState(null);
   const [imagePreview, setImagePreview] = useState('');
+  
+  // Exam Timetable
+  const [selectedClass, setSelectedClass] = useState('NURSERY');
+  const examTypes = [
+    'Formative 1', 'Formative 2', 'Formative 3', 'Formative 4',
+    'Pre Summative 1', 'Summative 1', 'Pre Summative 2', 'Summative 2'
+  ];
+  const [examType, setExamType] = useState('');
+  const [examSubjects, setExamSubjects] = useState([
+    { date: '', subject: '', startTime: '', endTime: '' }
+  ]);
+  const [currentTimetableId, setCurrentTimetableId] = useState(null);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  
+  // Events
+  const [events, setEvents] = useState([
+    { title: '', date: '', description: '' },
+    { title: '', date: '', description: '' }
+    
+  ]);
+
+  /* ---------- loading & notifications ---------- */
   const [loading, setLoading] = useState({
-    marquee: false,
-    images: false
+    marquee: false, images: false, examTimetable: false, 
+    deleteTimetable: false, events: false
   });
   const [snackbar, setSnackbar] = useState({
-    open: false,
-    message: '',
-    severity: 'success'
+    open: false, message: '', severity: 'success'
   });
 
-  useEffect(() => {
-    fetchMarqueeText();
-    fetchImages();
+  /* ---------- initial fetch ---------- */
+  useEffect(() => { 
+    fetchMarquee(); 
+    fetchImages(); 
+    fetchEvents();
   }, []);
 
-  const fetchMarqueeText = async () => {
+  /* ---------- marquee functions ---------- */
+  const fetchMarquee = async () => {
     try {
-      setLoading(prev => ({ ...prev, marquee: true }));
-      const response = await axios.get('http://localhost:5000/api/marquee');
-      setMarqueeText(response.data.text);
-      setLoading(prev => ({ ...prev, marquee: false }));
-    } catch (error) {
-      console.error('Error fetching marquee text:', error);
-      setSnackbar({
-        open: true,
-        message: 'Failed to fetch marquee text',
-        severity: 'error'
-      });
-      setLoading(prev => ({ ...prev, marquee: false }));
+      setLoading(p => ({ ...p, marquee: true }));
+      const { data } = await axios.get('https://sriakshara-backend.onrender.com/api/marquee');
+      setMarqueeText(data.text);
+    } catch { showSnack('Failed to load marquee', 'error'); }
+    finally { setLoading(p => ({ ...p, marquee: false })); }
+  };
+
+  const saveMarquee = async e => {
+    e.preventDefault();
+    try {
+      setLoading(p => ({ ...p, marquee: true }));
+      await axios.post('https://sriakshara-backend.onrender.com/api/marquee', { text: marqueeText });
+      showSnack('Marquee updated!');
+    } catch { showSnack('Error saving marquee', 'error'); }
+    finally { setLoading(p => ({ ...p, marquee: false })); }
+  };
+
+  /* ---------- gallery functions ---------- */
+  const onFilePick = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    
+    if (!file.type.match('image.*')) {
+      showSnack('Please select an image file', 'error');
+      return;
     }
+
+    setImageFile(file);
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      setImagePreview(reader.result);
+    };
+    reader.readAsDataURL(file);
   };
 
   const fetchImages = async () => {
     try {
-      setLoading(prev => ({ ...prev, images: true }));
-      const response = await axios.get('http://localhost:5000/api/images');
-      setImages(response.data);
-      setLoading(prev => ({ ...prev, images: false }));
-    } catch (error) {
-      console.error('Error fetching images:', error);
-      setSnackbar({
-        open: true,
-        message: 'Failed to fetch images',
-        severity: 'error'
-      });
-      setLoading(prev => ({ ...prev, images: false }));
-    }
+      setLoading(p => ({ ...p, images: true }));
+      const { data } = await axios.get('https://sriakshara-backend.onrender.com/api/images');
+      setImages(data);
+    } catch { showSnack('Failed to load images', 'error'); }
+    finally { setLoading(p => ({ ...p, images: false })); }
   };
 
-  const handleMarqueeSubmit = async (e) => {
-    e.preventDefault();
-    try {
-      setLoading(prev => ({ ...prev, marquee: true }));
-      await axios.post('http://localhost:5000/api/marquee', { text: marqueeText });
-      setSnackbar({
-        open: true,
-        message: 'Marquee text updated successfully!',
-        severity: 'success'
-      });
-      setLoading(prev => ({ ...prev, marquee: false }));
-    } catch (error) {
-      console.error('Error updating marquee text:', error);
-      setSnackbar({
-        open: true,
-        message: 'Failed to update marquee text',
-        severity: 'error'
-      });
-      setLoading(prev => ({ ...prev, marquee: false }));
+  const uploadImage = async e => {
+    e.preventDefault(); 
+    if (!imageFile) {
+      showSnack('Please select an image first', 'error');
+      return;
     }
-  };
-
-  const handleImageUpload = (e) => {
-    const file = e.target.files[0];
-    if (file) {
-      setImageFile(file);
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setImagePreview(reader.result);
-      };
-      reader.readAsDataURL(file);
-    }
-  };
-
-  const handleImageSubmit = async (e) => {
-    e.preventDefault();
-    if (!imageFile) return;
 
     try {
-      setLoading(prev => ({ ...prev, images: true }));
-      const formData = new FormData();
-      formData.append('image', imageFile);
+      setLoading(p => ({ ...p, images: true }));
+      const fd = new FormData(); 
+      fd.append('image', imageFile);
+      
+      await axios.post('https://sriakshara-backend.onrender.com/api/images', fd, {
+        headers: { 'Content-Type': 'multipart/form-data' }
+      });
+      
+      setImageFile(null); 
+      setImagePreview(''); 
+      await fetchImages();
+      showSnack('Image uploaded successfully!');
+    } catch (err) { 
+      console.error('Upload error:', err);
+      showSnack('Upload failed. Please try again.', 'error'); 
+    } finally { 
+      setLoading(p => ({ ...p, images: false })); 
+    }
+  };
 
-      await axios.post('http://localhost:5000/api/images', formData, {
-        headers: {
-          'Content-Type': 'multipart/form-data'
+  const deleteImage = async id => {
+    try {
+      setLoading(p => ({ ...p, images: true }));
+      await axios.delete(`https://sriakshara-backend.onrender.com/api/images/${id}`);
+      setImages(images.filter(i => i._id !== id));
+      showSnack('Image deleted');
+    } catch (err) { 
+      console.error('Delete error:', err);
+      showSnack('Delete failed', 'error'); 
+    } finally { 
+      setLoading(p => ({ ...p, images: false })); 
+    }
+  };
+
+  /* ---------- exam timetable functions ---------- */
+  const addRow = () =>
+    setExamSubjects(s => [...s, { date: '', subject: '', startTime: '', endTime: '' }]);
+
+  const saveTimetable = async e => {
+    e.preventDefault();
+    try {
+      setLoading(p => ({ ...p, examTimetable: true }));
+      const response = await axios.post('https://sriakshara-backend.onrender.com/api/exam-timetable', {
+        class: selectedClass, 
+        examType, 
+        subjects: examSubjects
+      });
+      setCurrentTimetableId(response.data._id);
+      showSnack('Timetable saved!');
+      loadTimetable(selectedClass);
+    } catch { 
+      showSnack('Timetable save failed', 'error'); 
+    } finally { 
+      setLoading(p => ({ ...p, examTimetable: false })); 
+    }
+  };
+
+  const loadTimetable = async (cls) => {
+    if (!cls) return;
+    try {
+      setLoading(p => ({ ...p, examTimetable: true }));
+      const { data } = await axios.get(`https://sriakshara-backend.onrender.com/api/exam-timetable/${cls}`);
+      if (data) {
+        setCurrentTimetableId(data._id);
+        setExamType(data.examType || '');
+        setExamSubjects(data.subjects || [{ date: '', subject: '', startTime: '', endTime: '' }]);
+      } else {
+        setCurrentTimetableId(null);
+        setExamType('');
+        setExamSubjects([{ date: '', subject: '', startTime: '', endTime: '' }]);
+      }
+    } catch { 
+      showSnack('Failed to load timetable', 'error'); 
+    } finally { 
+      setLoading(p => ({ ...p, examTimetable: false })); 
+    }
+  };
+
+  const deleteTimetable = async () => {
+    if (!currentTimetableId) return;
+    try {
+      setLoading(p => ({ ...p, deleteTimetable: true }));
+      await axios.delete(`https://sriakshara-backend.onrender.com/api/exam-timetable/${currentTimetableId}`);
+      showSnack('Timetable deleted successfully');
+      setCurrentTimetableId(null);
+      setExamType('');
+      setExamSubjects([{ date: '', subject: '', startTime: '', endTime: '' }]);
+    } catch { 
+      showSnack('Failed to delete timetable', 'error'); 
+    } finally { 
+      setLoading(p => ({ ...p, deleteTimetable: false })); 
+      setDeleteDialogOpen(false);
+    }
+  };
+
+  /* ---------- events functions ---------- */
+  const fetchEvents = async () => {
+    try {
+      setLoading(p => ({ ...p, events: true }));
+      const { data } = await axios.get('http://localhost:5000/api/events');
+      if (data && data.length > 0) {
+        const filledEvents = [...data];
+        while (filledEvents.length < 2) {
+          filledEvents.push({ title: '', date: '', description: '' });
         }
-      });
-
-      setImageFile(null);
-      setImagePreview('');
-      fetchImages();
-      setSnackbar({
-        open: true,
-        message: 'Image uploaded successfully!',
-        severity: 'success'
-      });
-      setLoading(prev => ({ ...prev, images: false }));
-    } catch (error) {
-      console.error('Error uploading image:', error);
-      setSnackbar({
-        open: true,
-        message: 'Failed to upload image',
-        severity: 'error'
-      });
-      setLoading(prev => ({ ...prev, images: false }));
-    }
+        setEvents(filledEvents.slice(0, 2));
+      }
+    } catch { showSnack('Failed to load events', 'error'); }
+    finally { setLoading(p => ({ ...p, events: false })); }
   };
 
-   const handleDeleteImage = async (id) => {
-  try {
-    setLoading(prev => ({ ...prev, images: true }));
-    
-    const response = await axios.delete(`http://localhost:5000/api/images/${id}`);
-    
-    if (response.status === 200) {
-      setImages(prev => prev.filter(img => img._id !== id));
-      setSnackbar({
-        open: true,
-        message: 'Image deleted successfully',
-        severity: 'success'
-      });
-    }
-  } catch (error) {
-    console.error('Error deleting image:', error);
-    setSnackbar({
-      open: true,
-      message: error.response?.data?.message || 'Failed to delete image',
-      severity: 'error'
-    });
-  } finally {
-    setLoading(prev => ({ ...prev, images: false }));
-  }
-};
-
-  const handleCloseSnackbar = () => {
-    setSnackbar(prev => ({ ...prev, open: false }));
+  const saveEvents = async e => {
+    e.preventDefault();
+    try {
+      setLoading(p => ({ ...p, events: true }));
+      await axios.post('https://sriakshara-backend.onrender.com/api/events', { events });
+      showSnack('Events updated!');
+    } catch { showSnack('Error saving events', 'error'); }
+    finally { setLoading(p => ({ ...p, events: false })); }
   };
 
-  const handleTabChange = (event, newValue) => {
-    setActiveTab(newValue);
+  const handleEventChange = (index, field, value) => {
+    const updatedEvents = [...events];
+    updatedEvents[index][field] = value;
+    setEvents(updatedEvents);
   };
 
+  /* ---------- helpers ---------- */
+  const showSnack = (msg, sev = 'success') =>
+    setSnackbar({ open: true, message: msg, severity: sev });
+  const closeSnack = () => setSnackbar(s => ({ ...s, open: false }));
+
+  /* ---------- UI ---------- */
   return (
     <div className="admin-app">
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.5 }}
-        className="admin-header"
-      >
-        <Typography variant="h3" component="h1" className="admin-title">
-          Sri Akshara High School Admin Panel
-        </Typography>
-        <Typography variant="subtitle1" className="admin-subtitle">
-          Manage Marquee and Gallery Content
-        </Typography>
+      {/* Header */}
+      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="admin-header">
+        <Typography variant="h3">Sri Akshara High School Admin Panel</Typography>
+        <Typography>Manage Marquee · Gallery · Exam Timetable · Events</Typography>
       </motion.div>
 
-      <Container maxWidth="lg" className="admin-container">
-        <Paper elevation={3} className="tabs-paper">
-          <Tabs
-            value={activeTab}
-            onChange={handleTabChange}
-            variant="fullWidth"
-            indicatorColor="primary"
-            textColor="primary"
-          >
-            <Tab label="Marquee Text" icon={<AnnouncementIcon />} />
-            <Tab label="Gallery Images" icon={<ImageIcon />} />
+      <Container maxWidth="lg">
+        {/* Tabs */}
+        <Paper sx={{ mb: 3 }}>
+          <Tabs value={activeTab} onChange={(_, v) => setActiveTab(v)} variant="fullWidth">
+            <Tab icon={<AnnouncementIcon />} label="Marquee" />
+            <Tab icon={<ImageIcon />} label="Gallery" />
+            <Tab icon={<ExamIcon />} label="Exam Timetable" />
+            <Tab icon={<EventIcon />} label="Events" />
           </Tabs>
         </Paper>
 
+        {/* ──────────── Marquee ──────────── */}
         {activeTab === 0 && (
-          <motion.div
-            initial={{ y: 20, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            transition={{ duration: 0.5 }}
-          >
-            <Paper elevation={3} className="form-paper">
-              <Typography variant="h5" component="h2" className="form-title">
-                <AnnouncementIcon fontSize="large" /> Update Marquee Text
-              </Typography>
-              
-              <Box component="form" onSubmit={handleMarqueeSubmit} className="admin-form">
-                <TextField
-                  fullWidth
-                  label="Marquee Text"
-                  value={marqueeText}
-                  onChange={(e) => setMarqueeText(e.target.value)}
-                  required
-                  multiline
-                  rows={4}
-                  variant="outlined"
-                  margin="normal"
-                />
-                <Button
-                  type="submit"
-                  variant="contained"
-                  color="primary"
-                  size="large"
-                  className="submit-button"
-                  startIcon={<SaveIcon />}
-                  disabled={loading.marquee}
-                >
-                  {loading.marquee ? <CircularProgress size={24} /> : 'Update Marquee'}
-                </Button>
-              </Box>
-            </Paper>
-          </motion.div>
+          <Paper elevation={3} sx={{ p: 3 }}>
+            <Typography variant="h5" sx={{ mb: 2 }}><AnnouncementIcon/> Marquee Text</Typography>
+            <Box component="form" onSubmit={saveMarquee}>
+              <TextField
+                fullWidth multiline rows={4} label="Marquee Text"
+                value={marqueeText} onChange={e => setMarqueeText(e.target.value)} sx={{ mb: 2 }}
+              />
+              <Button variant="contained" type="submit" startIcon={<SaveIcon />}
+                disabled={loading.marquee}>
+                {loading.marquee ? <CircularProgress size={24}/> : 'Update'}
+              </Button>
+            </Box>
+          </Paper>
         )}
 
+        {/* ──────────── Gallery ──────────── */}
         {activeTab === 1 && (
-          <motion.div
-            initial={{ y: 20, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            transition={{ duration: 0.5 }}
-          >
-            <Paper elevation={3} className="form-paper">
-              <Typography variant="h5" component="h2" className="form-title">
-                <ImageIcon fontSize="large" /> Upload New Image
-              </Typography>
-              
-              <Box component="form" onSubmit={handleImageSubmit} className="admin-form">
-                <input
-                  accept="image/*"
-                  style={{ display: 'none' }}
-                  id="image-upload"
-                  type="file"
-                  onChange={handleImageUpload}
-                />
-                <label htmlFor="image-upload">
-                  <Button
-                    variant="outlined"
-                    component="span"
-                    fullWidth
-                    startIcon={<UploadIcon />}
-                    sx={{ mb: 2 }}
-                  >
-                    Select Image
-                  </Button>
-                </label>
-                {imagePreview && (
-                  <Box sx={{ width: '100%', mb: 2, textAlign: 'center' }}>
-                    <img 
-                      src={imagePreview} 
-                      alt="Preview" 
-                      style={{ 
-                        maxHeight: '200px',
-                        maxWidth: '100%',
-                        borderRadius: '8px',
-                        border: '1px solid #ddd'
-                      }}
-                    />
-                  </Box>
-                )}
-                <Button
-                  type="submit"
-                  variant="contained"
-                  color="primary"
-                  size="large"
-                  className="submit-button"
-                  startIcon={<UploadIcon />}
-                  disabled={!imageFile || loading.images}
+          <Paper elevation={3} sx={{ p: 3 }}>
+            <Typography variant="h5" sx={{ mb: 2 }}><ImageIcon/> Upload Image</Typography>
+            <Box component="form" onSubmit={uploadImage}>
+              <input 
+                hidden 
+                id="file-upload" 
+                type="file" 
+                accept="image/*" 
+                onChange={onFilePick}
+              />
+              <label htmlFor="file-upload">
+                <Button 
+                  startIcon={<UploadIcon/>} 
+                  component="span" 
+                  variant="outlined"
+                  sx={{ mr: 2 }}
                 >
-                  {loading.images ? <CircularProgress size={24} /> : 'Upload Image'}
+                  Select Image
                 </Button>
-              </Box>
-            </Paper>
+              </label>
+              
+              {imagePreview && (
+                <Box sx={{ mt: 2, mb: 2, textAlign: 'center' }}>
+                  <img 
+                    src={imagePreview} 
+                    alt="preview"
+                    style={{ 
+                      maxWidth: '100%', 
+                      maxHeight: 200, 
+                      borderRadius: 8,
+                      border: '1px solid #ddd'
+                    }}
+                  />
+                </Box>
+              )}
+              
+              <Button 
+                variant="contained" 
+                type="submit" 
+                sx={{ mt: 2 }}
+                disabled={!imageFile || loading.images}
+              >
+                {loading.images ? <CircularProgress size={24}/> : 'Upload Image'}
+              </Button>
+            </Box>
 
-            <Typography variant="h5" component="h2" className="list-title" sx={{ mt: 4 }}>
-              Gallery Images
-            </Typography>
-            
-            {loading.images ? (
-              <Box className="loading-container">
-                <CircularProgress size={60} thickness={4} />
-                <Typography variant="h6" mt={2}>
-                  Loading images...
-                </Typography>
-              </Box>
+            <Typography variant="h6" sx={{ mt: 4, mb: 2 }}>Gallery</Typography>
+            {images.length === 0 ? (
+              <Typography variant="body1" sx={{ textAlign: 'center', color: 'text.secondary' }}>
+                No images uploaded yet
+              </Typography>
             ) : (
-              <Grid container spacing={3} className="image-grid">
+              <Grid container spacing={2}>
                 <AnimatePresence>
-                  {images.map((image) => (
-                    <Grid
-                      item
-                      xs={12}
-                      sm={6}
-                      md={4}
-                      key={image._id}
-                      component={motion.div}
-                      layout
-                      initial={{ opacity: 0, scale: 0.9 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0, scale: 0.9 }}
-                      transition={{ duration: 0.3 }}
-                    >
-                      <Card className="image-card">
+                  {images.map(img => (
+                    <Grid item xs={12} sm={6} md={4} key={img._id}>
+                      <Card sx={{ height: '100%' }}>
                         <CardMedia
                           component="img"
-                          height="200"
-                          image={`http://localhost:5000/uploads/${image.filename}`}
-                          alt="Gallery image"
-                          className="card-media"
+                          height="180"
+                          image={`https://sriakshara-backend.onrender.com/uploads/${img.filename}`}
+                          alt={img.originalName}
                           sx={{ objectFit: 'cover' }}
                         />
                         <CardContent>
                           <Typography variant="body2" color="text.secondary">
-                            Uploaded: {new Date(image.createdAt).toLocaleDateString()}
+                            {new Date(img.createdAt).toLocaleDateString()}
                           </Typography>
                         </CardContent>
-                        <Box className="card-actions">
-                          <IconButton
-                            aria-label="delete"
-                            onClick={() => handleDeleteImage(image._id)}
+                        <Box sx={{ display: 'flex', justifyContent: 'flex-end', p: 1 }}>
+                          <IconButton 
+                            onClick={() => deleteImage(img._id)} 
                             color="error"
-                            className="delete-button"
+                            disabled={loading.images}
                           >
-                            <DeleteIcon />
+                            {loading.images ? (
+                              <CircularProgress size={24} />
+                            ) : (
+                              <DeleteIcon />
+                            )}
                           </IconButton>
                         </Box>
                       </Card>
@@ -371,26 +381,188 @@ function App() {
                 </AnimatePresence>
               </Grid>
             )}
-          </motion.div>
+          </Paper>
+        )}
+
+        {/* ──────────── Exam Timetable ──────────── */}
+        {activeTab === 2 && (
+          <Paper elevation={3} sx={{ p: 3 }}>
+            <Typography variant="h5" sx={{ mb: 2 }}><ExamIcon /> Exam Timetable</Typography>
+            <Box sx={{ display: 'flex', gap: 2, mb: 3 }}>
+              <Select fullWidth value={selectedClass}
+                onChange={e => {
+                  setSelectedClass(e.target.value);
+                  loadTimetable(e.target.value);
+                }}>
+                {['NURSERY', 'LKG', 'UKG',
+                  ...Array.from({ length: 10 }, (_, i) => (i + 1).toString())
+                ].map(cls => <MenuItem value={cls} key={cls}>{cls}</MenuItem>)}
+              </Select>
+
+              <Select fullWidth value={examType}
+                onChange={e => setExamType(e.target.value)} displayEmpty>
+                <MenuItem value=""><em>Select Exam Type</em></MenuItem>
+                {examTypes.map(t => <MenuItem key={t} value={t}>{t}</MenuItem>)}
+              </Select>
+            </Box>
+
+            <form onSubmit={saveTimetable}>
+              {examSubjects.map((row, i) => (
+                <Box key={i} sx={{ border: '1px solid #eee', borderRadius: 1, p: 2, mb: 2, position: 'relative' }}>
+                  <IconButton
+                    onClick={() => {
+                      const updated = examSubjects.filter((_, index) => index !== i);
+                      setExamSubjects(updated);
+                    }}
+                    sx={{ position: 'absolute', top: 8, right: 8 }}
+                    color="error"
+                  >
+                     
+                  </IconButton>
+
+                  <Box sx={{ display: 'flex', gap: 2, mb: 2, flexWrap: 'wrap' }}>
+                    <TextField
+                      type="date" label="Date" InputLabelProps={{ shrink: true }}
+                      value={row.date}
+                      onChange={e => {
+                        const arr = [...examSubjects]; arr[i].date = e.target.value; setExamSubjects(arr);
+                      }} sx={{ flex: 1 }} />
+                    <TextField
+                      label="Subject" value={row.subject}
+                      onChange={e => {
+                        const arr = [...examSubjects]; arr[i].subject = e.target.value; setExamSubjects(arr);
+                      }} sx={{ flex: 2 }} />
+                  </Box>
+
+                  <Box sx={{ display: 'flex', gap: 2, mb: 2 }}>
+                    <TextField
+                      type="time" label="Start Time" InputLabelProps={{ shrink: true }}
+                      value={row.startTime}
+                      onChange={e => {
+                        const arr = [...examSubjects]; arr[i].startTime = e.target.value; setExamSubjects(arr);
+                      }} fullWidth />
+                    <TextField
+                      type="time" label="End Time" InputLabelProps={{ shrink: true }}
+                      value={row.endTime}
+                      onChange={e => {
+                        const arr = [...examSubjects]; arr[i].endTime = e.target.value; setExamSubjects(arr);
+                      }} fullWidth />
+                  </Box>
+
+                  <Box sx={{ display: 'flex', gap: 2 }}>
+                    <TextField
+                      label="Min Marks" type="number"
+                      value={row.minMarks || ''}
+                      onChange={e => {
+                        const arr = [...examSubjects]; arr[i].minMarks = Number(e.target.value); setExamSubjects(arr);
+                      }} fullWidth />
+                    <TextField
+                      label="Max Marks" type="number"
+                      value={row.maxMarks || ''}
+                      onChange={e => {
+                        const arr = [...examSubjects]; arr[i].maxMarks = Number(e.target.value); setExamSubjects(arr);
+                      }} fullWidth />
+                  </Box>
+                </Box>
+              ))}
+
+              <Button onClick={addRow} variant="outlined" sx={{ mr: 2 }}>Add Subject</Button>
+              <Button type="submit" variant="contained" startIcon={<SaveIcon />}
+                disabled={loading.examTimetable}>
+                {loading.examTimetable ? <CircularProgress size={24} /> : 'Save Timetable'}
+              </Button>
+              {currentTimetableId && (
+  <Button 
+    onClick={() => setDeleteDialogOpen(true)} 
+    color="error" 
+    variant="outlined" 
+    sx={{ ml: 2 }}
+    disabled={loading.deleteTimetable}
+  >
+    Delete Timetable
+  </Button>
+)}
+
+            </form>
+          </Paper>
+        )}
+
+        {/* ──────────── Events ──────────── */}
+        {activeTab === 3 && (
+          <Paper elevation={3} sx={{ p: 3 }}>
+            <Typography variant="h5" sx={{ mb: 2 }}><EventIcon /> Upcoming Events</Typography>
+            <Box component="form" onSubmit={saveEvents}>
+              <List>
+                {events.map((event, index) => (
+                  <ListItem key={index} sx={{ mb: 3, border: '1px solid #eee', borderRadius: 1, p: 3 }}>
+                    <Box sx={{ width: '100%' }}>
+                      <Box sx={{ display: 'flex', gap: 2, mb: 2 }}>
+                        <TextField
+                          fullWidth
+                          label="Event Title"
+                          value={event.title}
+                          onChange={(e) => handleEventChange(index, 'title', e.target.value)}
+                        />
+                        <TextField
+                          fullWidth
+                          type="date"
+                          label="Event Date"
+                          InputLabelProps={{ shrink: true }}
+                          value={event.date}
+                          onChange={(e) => handleEventChange(index, 'date', e.target.value)}
+                        />
+                      </Box>
+                      <TextField
+                        fullWidth
+                        multiline
+                        rows={3}
+                        label="Event Description"
+                        value={event.description}
+                        onChange={(e) => handleEventChange(index, 'description', e.target.value)}
+                      />
+                    </Box>
+                  </ListItem>
+                ))}
+              </List>
+              <Button 
+                type="submit" 
+                variant="contained" 
+                startIcon={<SaveIcon />}
+                disabled={loading.events}
+              >
+                {loading.events ? <CircularProgress size={24} /> : 'Save Events'}
+              </Button>
+            </Box>
+          </Paper>
         )}
       </Container>
 
-      <Snackbar
-        open={snackbar.open}
-        autoHideDuration={6000}
-        onClose={handleCloseSnackbar}
-        anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+      {/* Delete Confirmation Dialog */}
+      <Dialog
+        open={deleteDialogOpen}
+        onClose={() => setDeleteDialogOpen(false)}
+        aria-labelledby="alert-dialog-title"
+        aria-describedby="alert-dialog-description"
       >
-        <Alert
-          onClose={handleCloseSnackbar}
-          severity={snackbar.severity}
-          sx={{ width: '100%' }}
-        >
-          {snackbar.message}
-        </Alert>
+        <DialogTitle id="alert-dialog-title">Delete Timetable</DialogTitle>
+        <DialogContent>
+          <DialogContentText id="alert-dialog-description">
+            Are you sure you want to delete this timetable? This action cannot be undone.
+          </DialogContentText>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setDeleteDialogOpen(false)}>Cancel</Button>
+          <Button onClick={deleteTimetable} color="error" autoFocus>
+            Delete
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Snackbar */}
+      <Snackbar open={snackbar.open} autoHideDuration={6000} onClose={closeSnack}
+                anchorOrigin={{ vertical:'bottom', horizontal:'right' }}>
+        <Alert severity={snackbar.severity} onClose={closeSnack}>{snackbar.message}</Alert>
       </Snackbar>
     </div>
   );
 }
-
-export default App;

@@ -18,7 +18,7 @@
   <meta property="og:type" content="website" />
 
   <!-- Favicon -->
-  <link rel="icon" type="image/x-icon" href="./assets/sri_akshara_favicon.ico" />
+  <link rel="icon" type="image/x-icon" href="./assets/sri_akshara_favicon copy.ico" />
 
   <!-- Stylesheets -->
   <link rel="stylesheet" href="css/style.css" />
@@ -101,7 +101,7 @@
   <!-- Header with Logo and Marquee -->
   <header class="school-header">
     <div class="logo-container">
-      <img src="assets/Sri_Akshara_School_Logo.png" alt="Sri Akshara High School Logo" class="logo">
+      <img src="assets/sri_akshara_logo.png" alt="Sri Akshara High School Logo" class="logo">
       <div class="school-name">
         <h1>SRI AKSHARA HIGH SCHOOL</h1>
         <p>Recognised by the Govt. of Telangana (Reg.No.RR-MHWM-016-0006)</p>
@@ -111,6 +111,15 @@
       Loading announcements...
     </marquee>
   </header>
+ <div class="events-container">
+  <h2 class="events-title">📅 Upcoming Events</h2>
+  <div class="events-grid" id="eventsContainer">
+    <!-- Events will be dynamically inserted here -->
+    <div class="no-events">No upcoming events scheduled</div>
+  </div>
+</div>
+
+
 
   <!-- Navigation -->
   <nav class="main-nav">
@@ -128,26 +137,30 @@
   </nav>
 
   <!-- Carousel Slides -->
-  <section class="carousel-container" id="home">
-    <div class="carousel">
-      <div class="slide active">
-        <img src="assets/building.jpg" alt="Sri Akshara High School Building">
-      </div>
-      <div class="slide">
-        <img src="assets/childrens.JPG" alt="Students in smart classroom">
-      </div>
-      <div class="slide">
-        <img src="assets/playground.jpg" alt="School playground activities">
-      </div>
+ <section class="carousel-container" id="home">
+  <div class="carousel">
+    <div class="slide active">
+      <img src="assets/building.jpg" alt="Sri Akshara High School Building">
     </div>
-    <button class="carousel-btn prev" aria-label="Previous slide" onclick="moveSlide(-1)">&#10094;</button>
-    <button class="carousel-btn next" aria-label="Next slide" onclick="moveSlide(1)">&#10095;</button>
-  </section>
+    <div class="slide">
+      <img src="assets/childrens.JPG" alt="Students in smart classroom">
+    </div>
+    <div class="slide">
+      <img src="assets/playground.jpg" alt="School playground activities">
+    </div>
+  </div>
+  <button class="carousel-btn prev" onclick="moveSlide(-1)">&#10094;</button>
+  <button class="carousel-btn next" onclick="moveSlide(1)">&#10095;</button>
+  <div class="carousel-dots" id="carouselDots"></div>
+</section>
 
   <!-- Call-to-Action Buttons -->
   <section class="cta-section">
     <button class="cta-button enroll-now">Enroll Now</button>
-    <button class="cta-button explore-campus">Explore Our Campus</button>
+     <button class="cta-button explore-campus" onclick="window.location.href='examtimetable.html'">
+  Exam Time Table
+</button>
+
     <button class="cta-button meet-toppers">Meet Our Toppers</button>
   </section>
 
@@ -215,7 +228,7 @@
     <h2>Gallery</h2>
     <div id="galleryContainer" class="gallery-grid">
       <div class="loading-spinner">
-        <img src="assets/loading.gif" alt="Loading gallery content" class="spinner-img">
+         <div class="loading-spinner"></div>
         <p>Loading gallery...</p>
       </div>
     </div>
@@ -313,7 +326,7 @@
     // Fetch marquee text from backend
     async function fetchMarqueeText() {
       try {
-        const response = await fetch('http://localhost:5000/api/marquee');
+        const response = await fetch('https://sriakshara-backend.onrender.com/api/marquee');
         const data = await response.json();
         const marqueeElement = document.getElementById('liveMarquee');
         
@@ -331,7 +344,7 @@
     // Fetch gallery images from backend
     async function fetchGalleryImages() {
       try {
-        const response = await fetch('http://localhost:5000/api/images');
+        const response = await fetch('https://sriakshara-backend.onrender.com/api/images');
         const images = await response.json();
         const galleryContainer = document.getElementById('galleryContainer');
         
@@ -344,7 +357,7 @@
             const imgElement = document.createElement('div');
             imgElement.className = 'gallery-item';
             imgElement.innerHTML = `
-              <img src="http://localhost:5000/uploads/${image.filename}" alt="School activity" loading="lazy">
+              <img src="https://sriakshara-backend.onrender.com/uploads/${image.filename}" alt="School activity" loading="lazy">
             `;
             galleryContainer.appendChild(imgElement);
           });

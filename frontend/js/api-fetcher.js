@@ -1,7 +1,7 @@
 // api-fetcher.js - Updated to work with the admin panel backend
 
 // Base API URL - Update this to your production URL when deploying
-const API_BASE_URL = 'http://localhost:5000/api';
+const API_BASE_URL = 'https://sriakshara-backend.onrender.com/api';
 
 /**
  * Fetches and updates the marquee text from the backend
