@@ -118,7 +118,7 @@ function formatEventDate(dateStr) {
   }
 
   function loadEvents() {
-    fetch('http://localhost:5000/api/events')
+    fetch('https://sriakshara-backend.onrender.com/api/events')
       .then(res => res.json())
       .then(events => {
         const container = document.getElementById('eventsContainer');
