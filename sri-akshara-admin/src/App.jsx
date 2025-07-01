@@ -32,7 +32,7 @@ export default function App() {
   const [imagePreview, setImagePreview] = useState('');
   
   // Exam Timetable
-  const [selectedClass, setSelectedClass] = useState('NURSERY');
+  const [selectedClass, setSelectedClass] = useState('');
   const examTypes = [
     'Formative 1', 'Formative 2', 'Formative 3', 'Formative 4',
     'Pre Summative 1', 'Summative 1', 'Pre Summative 2', 'Summative 2'
@@ -388,15 +388,17 @@ export default function App() {
           <Paper elevation={3} sx={{ p: 3 }}>
             <Typography variant="h5" sx={{ mb: 2 }}><ExamIcon /> Exam Timetable</Typography>
             <Box sx={{ display: 'flex', gap: 2, mb: 3 }}>
-              <Select fullWidth value={selectedClass}
-                onChange={e => {
-                  setSelectedClass(e.target.value);
-                  loadTimetable(e.target.value);
-                }}>
-                {['NURSERY', 'LKG', 'UKG',
-                  ...Array.from({ length: 10 }, (_, i) => (i + 1).toString())
-                ].map(cls => <MenuItem value={cls} key={cls}>{cls}</MenuItem>)}
-              </Select>
+               <Select fullWidth displayEmpty value={selectedClass}
+  onChange={e => {
+    setSelectedClass(e.target.value);
+    loadTimetable(e.target.value);
+  }}>
+  <MenuItem value=""><em>Select Class</em></MenuItem>
+  {['NURSERY', 'LKG', 'UKG',
+    ...Array.from({ length: 10 }, (_, i) => (i + 1).toString())
+  ].map(cls => <MenuItem value={cls} key={cls}>{cls}</MenuItem>)}
+</Select>
+
 
               <Select fullWidth value={examType}
                 onChange={e => setExamType(e.target.value)} displayEmpty>
@@ -416,7 +418,7 @@ export default function App() {
                     sx={{ position: 'absolute', top: 8, right: 8 }}
                     color="error"
                   >
-                    <DeleteIcon />
+                     
                   </IconButton>
 
                   <Box sx={{ display: 'flex', gap: 2, mb: 2, flexWrap: 'wrap' }}>
@@ -433,20 +435,36 @@ export default function App() {
                       }} sx={{ flex: 2 }} />
                   </Box>
 
-                  <Box sx={{ display: 'flex', gap: 2, mb: 2 }}>
-                    <TextField
-                      type="time" label="Start Time" InputLabelProps={{ shrink: true }}
-                      value={row.startTime}
-                      onChange={e => {
-                        const arr = [...examSubjects]; arr[i].startTime = e.target.value; setExamSubjects(arr);
-                      }} fullWidth />
-                    <TextField
-                      type="time" label="End Time" InputLabelProps={{ shrink: true }}
-                      value={row.endTime}
-                      onChange={e => {
-                        const arr = [...examSubjects]; arr[i].endTime = e.target.value; setExamSubjects(arr);
-                      }} fullWidth />
-                  </Box>
+                   <Box sx={{ display: 'flex', gap: 2, mb: 2, flexWrap: 'wrap' }}>
+  <TextField
+    type="time" label="Start Time" InputLabelProps={{ shrink: true }}
+    value={row.startTime}
+    onChange={e => {
+      const arr = [...examSubjects]; arr[i].startTime = e.target.value; setExamSubjects(arr);
+    }} sx={{ flex: 1, minWidth: 150 }} />
+
+  <TextField
+    type="time" label="End Time" InputLabelProps={{ shrink: true }}
+    value={row.endTime}
+    onChange={e => {
+      const arr = [...examSubjects]; arr[i].endTime = e.target.value; setExamSubjects(arr);
+    }} sx={{ flex: 1, minWidth: 150 }} />
+
+  <TextField
+    type="number" label="Max Marks"
+    value={row.maxMarks || ''}
+    onChange={e => {
+      const arr = [...examSubjects]; arr[i].maxMarks = e.target.value; setExamSubjects(arr);
+    }} sx={{ flex: 1, minWidth: 120 }} />
+
+  <TextField
+    type="number" label="Min Marks"
+    value={row.minMarks || ''}
+    onChange={e => {
+      const arr = [...examSubjects]; arr[i].minMarks = e.target.value; setExamSubjects(arr);
+    }} sx={{ flex: 1, minWidth: 120 }} />
+</Box>
+
                 </Box>
               ))}
 

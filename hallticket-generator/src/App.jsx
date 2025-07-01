@@ -1,13 +1,13 @@
+// All your original imports
 import { useState, useEffect } from 'react';
 import {
-  Container, Typography, Box, Select, MenuItem, Button, Grid, Paper
+  Container, Typography, Box, Select, MenuItem, Button, Grid
 } from '@mui/material';
 import Papa from 'papaparse';
 import axios from 'axios';
 import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
 import logo from './assets/sri_akshara_logo.png';
-import vsoftLogo from './assets/vsoft-logo.png';
 import './App.css';
 import '@fortawesome/fontawesome-free/css/all.min.css';
 
@@ -18,10 +18,7 @@ export default function App() {
   const [announcement, setAnnouncement] = useState('Loading announcements...');
   const [examName, setExamName] = useState('');
 
-  const classOptions = [
-    'NURSERY', 'LKG', 'UKG',
-    ...Array.from({ length: 10 }, (_, i) => (i + 1).toString())
-  ];
+  const classOptions = ['NURSERY', 'LKG', 'UKG', ...Array.from({ length: 10 }, (_, i) => (i + 1).toString())];
 
   useEffect(() => {
     axios.get('https://sriakshara-backend.onrender.com/api/marquee')
@@ -64,35 +61,133 @@ export default function App() {
     });
   };
 
+  // ✅ UPDATED to support 3 per page
   const generatePDF = async () => {
     const pdf = new jsPDF('p', 'mm', 'a4');
-    const pageHeight = pdf.internal.pageSize.height;
-    const promises = [];
+    const margin = 10;
+    const pageHeight = 297;
+    const pageWidth = 210;
+    const cardWidth = pageWidth - 2 * margin;
+    const cardHeight = 90;
 
-    document.querySelectorAll('.hallticket-box').forEach((box, index) => {
-      promises.push(html2canvas(box).then(canvas => {
-        const imgData = canvas.toDataURL('image/png');
-        if (index % 2 === 0 && index !== 0) pdf.addPage();
-        const yOffset = (index % 2 === 0) ? 10 : pageHeight / 2 + 5;
-        pdf.addImage(imgData, 'PNG', 10, yOffset, 190, 135);
-      }));
-    });
+    const elements = document.querySelectorAll('.hallticket-box');
 
-    await Promise.all(promises);
+    for (let i = 0; i < elements.length; i += 3) {
+      if (i > 0) pdf.addPage();
+
+      if (i < elements.length) {
+        const canvas1 = await html2canvas(elements[i], { scale: 2, useCORS: true });
+        pdf.addImage(canvas1.toDataURL('image/png'), 'PNG', margin, margin, cardWidth, cardHeight);
+      }
+
+      if (i + 1 < elements.length) {
+        const canvas2 = await html2canvas(elements[i + 1], { scale: 2, useCORS: true });
+        pdf.addImage(canvas2.toDataURL('image/png'), 'PNG', margin, margin + cardHeight + 4, cardWidth, cardHeight);
+      }
+
+      if (i + 2 < elements.length) {
+        const canvas3 = await html2canvas(elements[i + 2], { scale: 2, useCORS: true });
+        pdf.addImage(canvas3.toDataURL('image/png'), 'PNG', margin, margin + 2 * (cardHeight + 4), cardWidth, cardHeight);
+      }
+    }
+
     pdf.save(`${selectedClass}_Halltickets.pdf`);
   };
 
   return (
     <div>
       <style>{`
-        @media print {
-          body * { visibility: hidden; }
-          .hallticket-box, .hallticket-box * { visibility: visible; }
-          .hallticket-box { page-break-after: always; }
+        .hallticket-container {
+          width: 190mm;
+          height: 90mm;
+          margin: 0 auto 12px;
+          position: relative;
+        }
+        .hallticket-box {
+          width: 100%;
+          height: 100%;
+          padding: 12px;
+          box-sizing: border-box;
+          display: flex;
+          flex-direction: column;
+          border: 1px solid #000;
+        }
+        .hallticket-header {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          margin-bottom: 8px;
+        }
+        .school-logo {
+          width: 70px;
+          height: 70px;
+        }
+        .school-info {
+          text-align: center;
+          flex: 1;
+          font-size: 0.8rem;
+        }
+        .school-name {
+          font-weight: bold;
+          font-size: 1rem;
+        }
+        .exam-title {
+          font-weight: bold;
+          font-size: 0.85rem;
+          margin-top: 4px;
+        }
+        .student-info-container {
+          border: 1px solid black;
+          margin: 8px 0;
+          padding: 6px;
+          font-size: 0.8rem;
+        }
+        .student-info-row {
+          display: flex;
+          margin-bottom: 4px;
+        }
+        .student-info-item {
+          flex: 1;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+          padding: 0 6px;
+        }
+        .timetable-container {
+          flex: 1;
+          margin-bottom: 2px;
+        }
+        .timetable-table {
+          width: 100%;
+          border-collapse: collapse;
+          font-size: 0.7rem;
+          text-align: center;
+          table-layout: fixed;
+          margin-bottom: 2px;
+        }
+        .timetable-table th, .timetable-table td {
+          border: 1px solid black;
+          padding: 6px 4px;
+          word-wrap: break-word;
+        }
+        .timetable-table tr:last-child td {
+          height: 30px;
+        }
+        .signature-footer {
+          display: flex;
+          justify-content: space-between;
+          font-size: 0.75rem;
+          font-weight: bold;
+          padding-top: 4px;
+          border-top: 1px solid #000;
+          margin-top: 2px;
+        }
+        .signature-item {
+          flex: 1;
+          text-align: center;
         }
       `}</style>
 
-      {/* HEADER */}
       <header className="school-header">
         <div className="logo-container">
           <img src={logo} alt="Logo" className="logo-img" />
@@ -104,8 +199,7 @@ export default function App() {
         <marquee className="announcement-marquee">{announcement}</marquee>
       </header>
 
-      {/* MAIN */}
-      <Container maxWidth="lg" sx={{ py: 4, flex: 1 }}>
+      <Container maxWidth="lg" sx={{ py: 4 }}>
         <Typography variant="h4" gutterBottom>
           🏫 Hallticket Generator - Sri Akshara High School
         </Typography>
@@ -138,133 +232,87 @@ export default function App() {
           )}
         </Box>
 
-        {students.length === 0 && (
-          <Typography variant="body2" color="text.secondary">
-            Upload student CSV to preview halltickets.
-          </Typography>
-        )}
-
         <Grid container spacing={3}>
           {students.map((student, idx) => (
             <Grid item xs={12} md={6} key={idx}>
-              <Paper
-                className="hallticket-box"
-                elevation={3}
-                sx={{ p: 3, border: '1px solid #000', minHeight: 360 }}
-              >
-                {/* Header & Exam Name */}
-                <Box display="flex" alignItems="center" justifyContent="space-between" mb={2}>
-                  <img src={logo} alt="School Logo" style={{ width: 70 }} />
-                  <Box textAlign="center" flex={1}>
-                    <Typography variant="h6" sx={{ fontWeight: 'bold' }}>SRI AKSHARA HIGH SCHOOL</Typography>
-                    <Typography variant="body2">Maheshwaram, satsdigi@gmail.com</Typography>
-                    <Typography variant="body2">Contact: 8801919395, 9700837774</Typography>
-                    <Typography variant="subtitle2" sx={{ mt: 1, fontWeight: 'bold' }}>
-                      {examName} – HALL TICKET – {new Date().getFullYear()}–{(new Date().getFullYear() + 1).toString().slice(-2)}
-                    </Typography>
-                  </Box>
-                </Box>
+              <div className="hallticket-container">
+                <div className="hallticket-box">
+                  <div className="hallticket-header">
+                    <img src={logo} alt="Logo" className="school-logo" />
+                    <div className="school-info">
+                      <div className="school-name">SRI AKSHARA HIGH SCHOOL</div>
+                      <div>Maheshwaram, satsdigi@gmail.com</div>
+                      <div>Contact: 8801919395, 9700837774</div>
+                      <div className="exam-title">
+                        {examName} – HALL TICKET – {new Date().getFullYear()}–{(new Date().getFullYear() + 1).toString().slice(-2)}
+                      </div>
+                    </div>
+                  </div>
 
-                {/* Student Info */}
-                <Box sx={{ border: '1px solid black', mb: 2, p: 1 }}>
-                  <Grid container spacing={1}>
-                    <Grid item xs={6}><strong>Class/Grade:</strong> {student.class}</Grid>
-                    <Grid item xs={6}><strong>Section:</strong> A</Grid>
-                    <Grid item xs={6}><strong>Roll Number:</strong> {student.rollNo}</Grid>
-                    <Grid item xs={6}><strong>Admission No:</strong> {student.admissionNo}</Grid>
-                    <Grid item xs={6}><strong>Name:</strong> {student.name}</Grid>
-                    <Grid item xs={6}><strong>Father's Name:</strong> {student.fatherName}</Grid>
-                  </Grid>
-                </Box>
+                  <div className="student-info-container">
+                    <div className="student-info-row">
+                      <div className="student-info-item"><strong>Class:</strong> {student.class}</div>
+                      <div className="student-info-item"><strong>Section:</strong> A</div>
+                      <div className="student-info-item"><strong>Name:</strong> {student.name}</div>
+                    </div>
+                    <div className="student-info-row">
+                      <div className="student-info-item"><strong>Roll No:</strong> {student.rollNo}</div>
+                      <div className="student-info-item"><strong>Adm No:</strong> {student.admissionNo}</div>
+                      <div className="student-info-item"><strong>Father:</strong> {student.fatherName}</div>
+                    </div>
+                  </div>
 
-                {/* Time Table Grid */}
-                <table width="100%" border="1" cellPadding="5" style={{ borderCollapse: 'collapse', fontSize: 12, textAlign: 'center' }}>
-                  <thead>
-                    <tr>
-                      {timetable.map((subj, i) => (
-                        <th key={i}>{subj.subject}</th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      {timetable.map((subj, i) => (
-                        <td key={i}>
-                          {formatDate(subj.date)}<br />
-                          {formatTime(subj.startTime)} to {formatTime(subj.endTime)}<br />
-                          Max: {subj.maxMarks} / Min: {subj.minMarks}
-                        </td>
-                      ))}
-                    </tr>
-                    <tr>
-                      {timetable.map((_, i) => (
-                        <td key={i} style={{ height: 40 }}><em>Invigilator's Sign</em></td>
-                      ))}
-                    </tr>
-                  </tbody>
-                </table>
+                  <div className="timetable-container">
+                    <table className="timetable-table">
+                      <thead>
+                        <tr>
+                          {timetable.map((subj, i) => (
+                            <th key={i}>{subj.subject}</th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          {timetable.map((subj, i) => (
+                            <td key={i}>
+                              {formatDate(subj.date)}<br />
+                              {formatTime(subj.startTime)} to {formatTime(subj.endTime)}<br />
+                              Max: {subj.maxMarks} / Min: {subj.minMarks}
+                            </td>
+                          ))}
+                        </tr>
+                        <tr>
+                          {timetable.map((_, i) => (
+                            <td key={i}><em>Invigilator's Sign</em></td>
+                          ))}
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
 
-                {/* Signature Footer */}
-                <Box mt={3} display="flex" justifyContent="space-between">
-                  <Typography variant="body2" sx={{ fontWeight: 'bold', textAlign: 'center', flex: 1 }}>CLASS TEACHER</Typography>
-                  <Typography variant="body2" sx={{ fontWeight: 'bold', textAlign: 'center', flex: 1 }}>CLERK</Typography>
-                  <Typography variant="body2" sx={{ fontWeight: 'bold', textAlign: 'center', flex: 1 }}>PRINCIPAL/DEAN</Typography>
-                </Box>
-              </Paper>
+                  <div className="signature-footer">
+                    <div className="signature-item">CLASS TEACHER</div>
+                    <div className="signature-item">CLERK</div>
+                    <div className="signature-item">PRINCIPAL/DEAN</div>
+                  </div>
+                </div>
+              </div>
             </Grid>
           ))}
         </Grid>
       </Container>
-
-      {/* FOOTER */}
-      <footer className="school-footer">
-        <div className="footer-container">
-          <div className="footer-section quick-links">
-            <h3>Quick Links</h3>
-            <ul>
-              <li><a href="index.html#home">Home</a></li>
-              <li><a href="about.html">About Us</a></li>
-              <li><a href="index.html#facilities">Facilities</a></li>
-              <li><a href="index.html#gallery">Gallery</a></li>
-              <li><a href="index.html#contact">Contact</a></li>
-            </ul>
-          </div>
-          <div className="footer-section address">
-            <h3>Address</h3>
-            <p>Mansanpally Road, Maheshwaram, R.R. Dist. 501359</p>
-            <p><i className="fas fa-phone"></i> 8801919395, 9700837774</p>
-          </div>
-          <div className="footer-section social-media">
-            <h3>Connect With Us</h3>
-            <div className="social-icons">
-              <a href="#"><i className="fab fa-facebook"></i></a>
-              <a href="#"><i className="fab fa-twitter"></i></a>
-              <a href="https://www.instagram.com/sriaksharahighschool/" target="_blank" rel="noreferrer"><i className="fab fa-instagram"></i></a>
-              <a href="https://youtube.com/@krishikasagar9329" target="_blank" rel="noreferrer"><i className="fab fa-youtube"></i></a>
-            </div>
-          </div>
-        </div>
-        <div className="footer-bottom">
-          <p>&copy; 2025 Sri Akshara High School. All Rights Reserved.</p>
-          <div className="developer-branding">
-            <img src={vsoftLogo} alt="V Soft Logo" className="developer-logo" />
-            <small>
-              Designed & Developed by <strong>V Soft</strong><br />
-              <a href="tel:9014243908">📞 9014243908</a>
-            </small>
-          </div>
-        </div>
-      </footer>
     </div>
   );
 }
 
+// Date formatter
 function formatDate(dateStr) {
   if (!dateStr) return '-';
   const [y, m, d] = dateStr.split('-');
   return `${d}/${m}/${y.slice(-2)}`;
 }
 
+// Time formatter
 function formatTime(timeStr) {
   if (!timeStr) return '-';
   const [hour, minute] = timeStr.split(':');
