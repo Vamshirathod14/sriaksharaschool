@@ -20,7 +20,7 @@ function BonafideGenerator() {
     const detailDefaults = [];
 
     for (let admission of admissions) {
-      const res = await fetch(`http://localhost:5000/api/bonafides/${admission.trim()}`);
+      const res = await fetch(`https://sriakshara-backend.onrender.com/api/bonafides/${admission.trim()}`);
       const data = await res.json();
       if (!data.error) {
         fetched.push(data);
