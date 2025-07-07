@@ -1,0 +1,156 @@
+#bonafide-preview {
+  background: white;
+  padding: 0;
+}
+
+.bonafide-card {
+  width: 190mm;
+  height: 135mm;
+  border: 3px double black;
+  padding: 10mm 15mm;
+  margin: 5mm auto;
+  box-sizing: border-box;
+  font-family: 'Georgia', serif;
+  font-size: 14px;
+  background: white;
+  page-break-inside: avoid;
+  position: relative;
+}
+
+.bonafide-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 5px;
+}
+
+.logo {
+  height: 120px;
+}
+
+.school-info {
+  text-align: start;
+  flex-grow: 1;
+}
+
+.school-info h2 {
+  font-size: 22px;
+  font-weight: bold;
+  margin: 0;
+  padding-left: 20px;
+}
+
+.school-recognition {
+  font-size: 14px;
+  margin: 2px 0;
+  text-align: left;
+  padding-left: 90px;
+}
+
+.school-address {
+  font-size: 14px;
+  margin: 2px 0;
+  text-align: left;
+  padding-left: 35px;
+}
+
+.school-contact {
+  font-size: 14px;
+  margin: 2px 0;
+  text-align: left;
+  padding-left: 20px;
+}
+
+.title {
+  text-align: center;
+  text-decoration: underline;
+  font-weight: bold;
+  font-size: 16px;
+  margin: 6px 0 10px 0;
+}
+
+.dotted-field {
+  display: inline-block;
+  border-bottom: 1px dotted #000;
+  padding: 0 10px;
+  min-width: 120px;
+  font-weight: bold;
+}
+
+.dotted-editable {
+  border: none;
+  border-bottom: 1px dotted #000;
+  background: transparent;
+  font-family: 'Georgia', serif;
+  font-size: 15px;
+  padding: 0 6px;
+  width: 100px;
+  outline: none;
+}
+
+.dotted-editable.wide {
+  width: 200px;
+}
+
+
+.bonafide-card p {
+  margin: 8px 0;
+  line-height: 1.4;
+}
+
+.headmaster-sign {
+  text-align: right;
+  font-weight: bold;
+  margin-top: 20px;
+  padding-right: 10px;
+}
+.generator-wrapper {
+  padding: 30px;
+  max-width: 900px;
+  margin: auto;
+  background: #f9f9f9;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  font-family: 'Segoe UI', sans-serif;
+}
+
+.generator-wrapper h2 {
+  color: #2c3e50;
+  margin-bottom: 20px;
+}
+
+.input-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.input-group input {
+  padding: 10px 12px;
+  font-size: 15px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  width: 200px;
+}
+
+.btn-group {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.btn-group button {
+  background-color: #007bff;
+  color: white;
+  border: none;
+  padding: 10px 16px;
+  font-size: 15px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+.btn-group button:hover {
+  background-color: #0056b3;
+}

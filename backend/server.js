@@ -8,12 +8,15 @@ const csv = require('csv-parser');
 // Add after other routes
 const examTimetableRoutes = require('./routes/examTimetable');
 const studentRoutes = require('./routes/students');
- const eventRoutes = require('./routes/events');
+const eventRoutes = require('./routes/events');
+const bonafideRoutes = require('./routes/bonafides');
+
 const app = express();
 app.use(cors());
 app.use(express.json());
 
 // Middleware
+app.use('/api/bonafides', bonafideRoutes);
 app.use('/api/events', eventRoutes);
 app.use('/api/students', studentRoutes);
 app.use('/api/exam-timetable', examTimetableRoutes);

@@ -155,3 +155,23 @@ function formatEventDate(dateStr) {
 
   // Call this when page loads
   loadEvents();
+document.addEventListener("DOMContentLoaded", () => {
+    const revealItems = document.querySelectorAll(".reveal");
+
+    const observer = new IntersectionObserver((entries, observer) => {
+      let delay = 0;
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          setTimeout(() => {
+            entry.target.classList.add("show");
+          }, delay);
+          delay += 200; // Staggered effect
+          observer.unobserve(entry.target);
+        }
+      });
+    }, {
+      threshold: 0.2
+    });
+
+    revealItems.forEach(item => observer.observe(item));
+  });

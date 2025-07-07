@@ -1082,3 +1082,19 @@ body {
   color: #999;
   font-size: 1rem;
 }
+/* General hidden state for scroll-reveal items */
+.reveal {
+  opacity: 0;
+  transform: translateY(40px);
+  transition: all 0.6s ease-out;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* Visible state when in view */
+.reveal.show {
+  opacity: 1;
+  transform: translateY(0);
+  visibility: visible;
+  pointer-events: auto;
+}
