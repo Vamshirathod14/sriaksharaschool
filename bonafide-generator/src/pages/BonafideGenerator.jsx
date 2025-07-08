@@ -6,6 +6,18 @@ function BonafideGenerator() {
   const [admissions, setAdmissions] = useState(['']);
   const [students, setStudents] = useState([]);
   const [details, setDetails] = useState([]);
+  const [serials, setSerials] = useState([]);
+
+  // 🔁 Fetch serials from backend
+  const fetchSerials = async (count) => {
+    const tempSerials = [];
+    for (let i = 0; i < count; i++) {
+      const res = await fetch('http://localhost:5000/api/serial/next-serial');
+      const data = await res.json();
+      tempSerials.push(data.serial);
+    }
+    setSerials(tempSerials);
+  };
 
   const handleInputChange = (index, value) => {
     const updated = [...admissions];
@@ -15,6 +27,7 @@ function BonafideGenerator() {
 
   const addInput = () => setAdmissions([...admissions, '']);
 
+  // 🔁 Fetch student data and then fetch serials
   const fetchStudents = async () => {
     const fetched = [];
     const detailDefaults = [];
@@ -36,6 +49,9 @@ function BonafideGenerator() {
 
     setStudents(fetched);
     setDetails(detailDefaults);
+
+    // ✅ Fetch matching number of serials
+    await fetchSerials(fetched.length);
   };
 
   const updateDetail = (index, field, value) => {
@@ -46,13 +62,13 @@ function BonafideGenerator() {
 
   const downloadPDF = () => {
     const element = document.getElementById('bonafide-preview');
-    const opt = {
-      margin: 0,
-      filename: 'bonafide_certificates.pdf',
-      image: { type: 'jpeg', quality: 0.98 },
-      html2canvas: { scale: 2 },
-      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-    };
+     const opt = {
+  margin: 0, // ✅ no external page margin
+  filename: 'bonafide_certificates.pdf',
+  image: { type: 'jpeg', quality: 0.98 },
+  html2canvas: { scale: 2 },
+  jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+};
     html2pdf().from(element).set(opt).save();
   };
 
@@ -83,7 +99,7 @@ function BonafideGenerator() {
       <div id="bonafide-preview">
         {students.map((stu, idx) => {
           const d = details[idx];
-          const serial = 2300 + idx + 1;
+          const serial = serials[idx] || '----';
 
           return (
             <div className="bonafide-card" key={idx}>
@@ -102,42 +118,41 @@ function BonafideGenerator() {
               <p><b>No.:</b> {serial} <span style={{ float: 'right' }}><b>Date:</b> {todayStr}</span></p>
               <p><b>Admission No.:</b> {stu.admissionNumber}</p>
 
-              <p>This is to certify that Master/Kumari <span className="dotted-field">{stu.name}</span></p>
-              <p>S/o.D/o. of Sri <span className="dotted-field">{stu.fatherName}</span></p>
-
               <p>
-                Was / is a bonafide student of this school studied / studying in Class
+                This is to certify that Master/Kumari <span className="dotted-field">{stu.name}</span>,
+                S/o.D/o. of Sri <span className="dotted-field">{stu.fatherName}</span> was/is a bonafide student of this school,
+                studied/studying in Class&nbsp;
                 <input
                   type="text"
                   className="dotted-editable"
                   value={d.className}
                   onChange={(e) => updateDetail(idx, 'className', e.target.value)}
-                /> from
+                />&nbsp;from&nbsp;
                 <input
                   type="text"
-                  className="dotted-editable"
+                  className="dotted-editable small"
                   value={d.fromYear}
                   onChange={(e) => updateDetail(idx, 'fromYear', e.target.value)}
-                /> Year to Class
+                />&nbsp;Year to Class&nbsp;
                 <input
                   type="text"
                   className="dotted-editable"
                   value={d.toClass}
                   onChange={(e) => updateDetail(idx, 'toClass', e.target.value)}
-                /> Year
+                />&nbsp;Year&nbsp;
                 <input
                   type="text"
-                  className="dotted-editable"
+                  className="dotted-editable small"
                   value={d.toYear}
                   onChange={(e) => updateDetail(idx, 'toYear', e.target.value)}
-                />. His/her.
+                />.
               </p>
 
-              <p>Date of Birth is as per the Records is <b>{formatDOB(stu.dob)}</b></p>
+              <p>Date of Birth is as per the Records is <b>{formatDOB(stu.dob)}</b>.</p>
               <p>His/Her character is/was found <b>Good</b>.</p>
 
               <p>
-                Purpose:
+                Purpose:&nbsp;
                 <input
                   type="text"
                   className="dotted-editable wide"

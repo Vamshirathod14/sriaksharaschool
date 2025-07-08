@@ -1,11 +1,14 @@
 #bonafide-preview {
+  padding-top: 6mm;
+  padding-bottom: 6mm;
   background: white;
-  padding: 0;
+   
 }
 
 .bonafide-card {
+  white-space: normal;
   width: 190mm;
-  height: 135mm;
+  height: 130mm;
   border: 3px double black;
   padding: 10mm 15mm;
   margin: 5mm auto;
@@ -75,17 +78,24 @@
   padding: 0 10px;
   min-width: 120px;
   font-weight: bold;
+  margin: 0 4px;
 }
 
 .dotted-editable {
+  display: inline-block;
+  vertical-align: middle;
   border: none;
   border-bottom: 1px dotted #000;
   background: transparent;
   font-family: 'Georgia', serif;
   font-size: 15px;
   padding: 0 6px;
-  width: 100px;
+  width: 80px;
   outline: none;
+  margin: 0 4px;
+}
+.dotted-editable.small {
+  width: 60px;
 }
 
 .dotted-editable.wide {
