@@ -12,7 +12,7 @@ function BonafideGenerator() {
   const fetchSerials = async (count) => {
     const tempSerials = [];
     for (let i = 0; i < count; i++) {
-      const res = await fetch('http://localhost:5000/api/serial/next-serial');
+      const res = await fetch('https://sriakshara-backend.onrender.com/api/serial/next-serial');
       const data = await res.json();
       tempSerials.push(data.serial);
     }
