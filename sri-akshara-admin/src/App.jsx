@@ -1,5 +1,6 @@
-// App.jsx – Marquee ✔ | Gallery ✔ | Exam Timetable ✔ | Events ✔
 import { useState, useEffect } from 'react';
+import { BrowserRouter as Router, Routes, Route, Navigate, Outlet, useNavigate } from 'react-router-dom';
+
 import axios from 'axios';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -15,13 +16,115 @@ import {
   Event as EventIcon,
   CloudUpload as UploadIcon,
   Delete as DeleteIcon,
-  Save as SaveIcon
+  Save as SaveIcon,
+  Logout as LogoutIcon
 } from '@mui/icons-material';
 import './App.css';
 
-export default function App() {
+// Protected Route Component
+const ProtectedRoute = ({ children }) => {
+  const token = localStorage.getItem('token');
+  if (!token) {
+    return <Navigate to="/login" replace />;
+  }
+  return children ? children : <Outlet />;
+};
+
+// Login Component
+const Login = () => {
+  const [credentials, setCredentials] = useState({
+    email: '',
+    password: ''
+  });
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const navigate = useNavigate();
+
+  const handleChange = (e) => {
+    setCredentials({
+      ...credentials,
+      [e.target.name]: e.target.value
+    });
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    setError('');
+
+    try {
+      const response = await axios.post(
+        'http://localhost:5000/api/auth/login', 
+        credentials
+      );
+      
+      localStorage.setItem('token', response.data.token);
+      navigate('/admin');
+    } catch (err) {
+      setError(err.response?.data?.message || 'Login failed. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <Container maxWidth="xs" sx={{ mt: 8 }}>
+      <Paper elevation={3} sx={{ p: 4 }}>
+        <Typography variant="h4" align="center" gutterBottom>
+          Admin Login
+        </Typography>
+        
+        {error && (
+          <Alert severity="error" sx={{ mb: 2 }}>
+            {error}
+          </Alert>
+        )}
+
+        <form onSubmit={handleSubmit}>
+          <TextField
+            fullWidth
+            label="Email"
+            name="email"
+            type="email"
+            value={credentials.email}
+            onChange={handleChange}
+            margin="normal"
+            required
+          />
+          
+          <TextField
+            fullWidth
+            label="Password"
+            name="password"
+            type="password"
+            value={credentials.password}
+            onChange={handleChange}
+            margin="normal"
+            required
+          />
+          
+          <Button
+            type="submit"
+            fullWidth
+            variant="contained"
+            color="primary"
+            disabled={loading}
+            //startIcon={loading ? <CircularProgress size={20} /> : <LockIcon />}
+            sx={{ mt: 3, mb: 2 }}
+          >
+            {loading ? 'Logging in...' : 'Login'}
+          </Button>
+        </form>
+      </Paper>
+    </Container>
+  );
+};
+
+// Main App Component
+function App() {
   /* ---------- states ---------- */
   const [activeTab, setActiveTab] = useState(0);
+  const [isAuthenticated, setIsAuthenticated] = useState(!!localStorage.getItem('token'));
   
   // Marquee
   const [marqueeText, setMarqueeText] = useState('');
@@ -59,12 +162,28 @@ export default function App() {
     open: false, message: '', severity: 'success'
   });
 
+  const navigate = useNavigate();
+
   /* ---------- initial fetch ---------- */
   useEffect(() => { 
+    const token = localStorage.getItem('token');
+    if (!token) {
+      navigate('/login');
+      return;
+    }
+    
+    setIsAuthenticated(true);
     fetchMarquee(); 
     fetchImages(); 
     fetchEvents();
-  }, []);
+  }, [navigate]);
+
+  /* ---------- authentication functions ---------- */
+  const handleLogout = () => {
+    localStorage.removeItem('token');
+    setIsAuthenticated(false);
+    navigate('/login');
+  };
 
   /* ---------- marquee functions ---------- */
   const fetchMarquee = async () => {
@@ -260,6 +379,17 @@ export default function App() {
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="admin-header">
         <Typography variant="h3">Sri Akshara High School Admin Panel</Typography>
         <Typography>Manage Marquee · Gallery · Exam Timetable · Events</Typography>
+        {isAuthenticated && (
+          <Button 
+            variant="outlined" 
+            color="error" 
+            startIcon={<LogoutIcon />}
+            onClick={handleLogout}
+            sx={{ mt: 2 }}
+          >
+            Logout
+          </Button>
+        )}
       </motion.div>
 
       <Container maxWidth="lg">
@@ -388,17 +518,16 @@ export default function App() {
           <Paper elevation={3} sx={{ p: 3 }}>
             <Typography variant="h5" sx={{ mb: 2 }}><ExamIcon /> Exam Timetable</Typography>
             <Box sx={{ display: 'flex', gap: 2, mb: 3 }}>
-               <Select fullWidth displayEmpty value={selectedClass}
-  onChange={e => {
-    setSelectedClass(e.target.value);
-    loadTimetable(e.target.value);
-  }}>
-  <MenuItem value=""><em>Select Class</em></MenuItem>
-  {['NURSERY', 'LKG', 'UKG',
-    ...Array.from({ length: 10 }, (_, i) => (i + 1).toString())
-  ].map(cls => <MenuItem value={cls} key={cls}>{cls}</MenuItem>)}
-</Select>
-
+              <Select fullWidth displayEmpty value={selectedClass}
+                onChange={e => {
+                  setSelectedClass(e.target.value);
+                  loadTimetable(e.target.value);
+                }}>
+                <MenuItem value=""><em>Select Class</em></MenuItem>
+                {['NURSERY', 'LKG', 'UKG',
+                  ...Array.from({ length: 10 }, (_, i) => (i + 1).toString())
+                ].map(cls => <MenuItem value={cls} key={cls}>{cls}</MenuItem>)}
+              </Select>
 
               <Select fullWidth value={examType}
                 onChange={e => setExamType(e.target.value)} displayEmpty>
@@ -418,7 +547,7 @@ export default function App() {
                     sx={{ position: 'absolute', top: 8, right: 8 }}
                     color="error"
                   >
-                     
+                    <DeleteIcon />
                   </IconButton>
 
                   <Box sx={{ display: 'flex', gap: 2, mb: 2, flexWrap: 'wrap' }}>
@@ -435,36 +564,35 @@ export default function App() {
                       }} sx={{ flex: 2 }} />
                   </Box>
 
-                   <Box sx={{ display: 'flex', gap: 2, mb: 2, flexWrap: 'wrap' }}>
-  <TextField
-    type="time" label="Start Time" InputLabelProps={{ shrink: true }}
-    value={row.startTime}
-    onChange={e => {
-      const arr = [...examSubjects]; arr[i].startTime = e.target.value; setExamSubjects(arr);
-    }} sx={{ flex: 1, minWidth: 150 }} />
+                  <Box sx={{ display: 'flex', gap: 2, mb: 2, flexWrap: 'wrap' }}>
+                    <TextField
+                      type="time" label="Start Time" InputLabelProps={{ shrink: true }}
+                      value={row.startTime}
+                      onChange={e => {
+                        const arr = [...examSubjects]; arr[i].startTime = e.target.value; setExamSubjects(arr);
+                      }} sx={{ flex: 1, minWidth: 150 }} />
 
-  <TextField
-    type="time" label="End Time" InputLabelProps={{ shrink: true }}
-    value={row.endTime}
-    onChange={e => {
-      const arr = [...examSubjects]; arr[i].endTime = e.target.value; setExamSubjects(arr);
-    }} sx={{ flex: 1, minWidth: 150 }} />
+                    <TextField
+                      type="time" label="End Time" InputLabelProps={{ shrink: true }}
+                      value={row.endTime}
+                      onChange={e => {
+                        const arr = [...examSubjects]; arr[i].endTime = e.target.value; setExamSubjects(arr);
+                      }} sx={{ flex: 1, minWidth: 150 }} />
 
-  <TextField
-    type="number" label="Max Marks"
-    value={row.maxMarks || ''}
-    onChange={e => {
-      const arr = [...examSubjects]; arr[i].maxMarks = e.target.value; setExamSubjects(arr);
-    }} sx={{ flex: 1, minWidth: 120 }} />
+                    <TextField
+                      type="number" label="Max Marks"
+                      value={row.maxMarks || ''}
+                      onChange={e => {
+                        const arr = [...examSubjects]; arr[i].maxMarks = e.target.value; setExamSubjects(arr);
+                      }} sx={{ flex: 1, minWidth: 120 }} />
 
-  <TextField
-    type="number" label="Min Marks"
-    value={row.minMarks || ''}
-    onChange={e => {
-      const arr = [...examSubjects]; arr[i].minMarks = e.target.value; setExamSubjects(arr);
-    }} sx={{ flex: 1, minWidth: 120 }} />
-</Box>
-
+                    <TextField
+                      type="number" label="Min Marks"
+                      value={row.minMarks || ''}
+                      onChange={e => {
+                        const arr = [...examSubjects]; arr[i].minMarks = e.target.value; setExamSubjects(arr);
+                      }} sx={{ flex: 1, minWidth: 120 }} />
+                  </Box>
                 </Box>
               ))}
 
@@ -567,3 +695,20 @@ export default function App() {
     </div>
   );
 }
+
+// App Wrapper with Routes
+function AppWrapper() {
+  return (
+    <Router>
+      <Routes>
+        <Route path="/login" element={<Login />} />
+        <Route element={<ProtectedRoute />}>
+          <Route path="/" element={<App />} />
+          <Route path="/admin" element={<App />} />
+        </Route>
+      </Routes>
+    </Router>
+  );
+}
+
+export default AppWrapper;

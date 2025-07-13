@@ -11,12 +11,16 @@ const studentRoutes = require('./routes/students');
 const eventRoutes = require('./routes/events');
 const bonafideRoutes = require('./routes/bonafides');
 const serialRoutes = require('./routes/serialRoutes');
+const smsRoutes = require('./routes/smsRoutes');
+const authRoutes = require('./routes/authRoutes');
 
 const app = express();
 app.use(cors());
 app.use(express.json());
 
 // Middleware
+app.use('/api/auth', authRoutes);
+app.use('/api', smsRoutes);
 app.use('/api/serial', serialRoutes);
 app.use('/api/bonafides', bonafideRoutes);
 app.use('/api/events', eventRoutes);
