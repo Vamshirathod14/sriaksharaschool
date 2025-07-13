@@ -1,6 +1,5 @@
-import { useState, useEffect } from 'react';
+import React, { useState, useEffect, createContext, useContext } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate, Outlet, useNavigate } from 'react-router-dom';
-
 import axios from 'axios';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -21,13 +20,69 @@ import {
 } from '@mui/icons-material';
 import './App.css';
 
+// Create Auth Context
+const AuthContext = createContext();
+
+// Auth Provider Component
+const AuthProvider = ({ children }) => {
+  const [authState, setAuthState] = useState({
+    isAuthenticated: false,
+    isLoading: true
+  });
+
+  useEffect(() => {
+    const verifyToken = async () => {
+      const token = localStorage.getItem('token');
+      if (!token) {
+        setAuthState({ isAuthenticated: false, isLoading: false });
+        return;
+      }
+
+      try {
+        await axios.get('https://sriakshara-backend.onrender.com/api/auth/verify', {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        setAuthState({ isAuthenticated: true, isLoading: false });
+      } catch (error) {
+        localStorage.removeItem('token');
+        setAuthState({ isAuthenticated: false, isLoading: false });
+      }
+    };
+
+    verifyToken();
+  }, []);
+
+  const setAuth = (isAuthenticated) => {
+    setAuthState({ ...authState, isAuthenticated });
+  };
+
+  return (
+    <AuthContext.Provider value={{ ...authState, setAuth }}>
+      {children}
+    </AuthContext.Provider>
+  );
+};
+
 // Protected Route Component
 const ProtectedRoute = ({ children }) => {
-  const token = localStorage.getItem('token');
-  if (!token) {
-    return <Navigate to="/login" replace />;
+  const { isAuthenticated, isLoading } = useContext(AuthContext);
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!isLoading && !isAuthenticated) {
+      navigate('/login');
+    }
+  }, [isAuthenticated, isLoading, navigate]);
+
+  if (isLoading) {
+    return (
+      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>
+        <CircularProgress />
+      </Box>
+    );
   }
-  return children ? children : <Outlet />;
+
+  return isAuthenticated ? (children ? children : <Outlet />) : <Navigate to="/login" replace />;
 };
 
 // Login Component
@@ -38,6 +93,7 @@ const Login = () => {
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const { setAuth } = useContext(AuthContext);
   const navigate = useNavigate();
 
   const handleChange = (e) => {
@@ -54,11 +110,12 @@ const Login = () => {
 
     try {
       const response = await axios.post(
-        'http://localhost:5000/api/auth/login', 
+        'https://sriakshara-backend.onrender.com/api/auth/login', 
         credentials
       );
       
       localStorage.setItem('token', response.data.token);
+      setAuth(true);
       navigate('/admin');
     } catch (err) {
       setError(err.response?.data?.message || 'Login failed. Please try again.');
@@ -109,10 +166,9 @@ const Login = () => {
             variant="contained"
             color="primary"
             disabled={loading}
-            //startIcon={loading ? <CircularProgress size={20} /> : <LockIcon />}
             sx={{ mt: 3, mb: 2 }}
           >
-            {loading ? 'Logging in...' : 'Login'}
+            {loading ? <CircularProgress size={20} /> : 'Login'}
           </Button>
         </form>
       </Paper>
@@ -124,7 +180,7 @@ const Login = () => {
 function App() {
   /* ---------- states ---------- */
   const [activeTab, setActiveTab] = useState(0);
-  const [isAuthenticated, setIsAuthenticated] = useState(!!localStorage.getItem('token'));
+  const { isAuthenticated, setAuth } = useContext(AuthContext);
   
   // Marquee
   const [marqueeText, setMarqueeText] = useState('');
@@ -166,22 +222,17 @@ function App() {
 
   /* ---------- initial fetch ---------- */
   useEffect(() => { 
-    const token = localStorage.getItem('token');
-    if (!token) {
-      navigate('/login');
-      return;
-    }
+    if (!isAuthenticated) return;
     
-    setIsAuthenticated(true);
     fetchMarquee(); 
     fetchImages(); 
     fetchEvents();
-  }, [navigate]);
+  }, [isAuthenticated, navigate]);
 
   /* ---------- authentication functions ---------- */
   const handleLogout = () => {
     localStorage.removeItem('token');
-    setIsAuthenticated(false);
+    setAuth(false);
     navigate('/login');
   };
 
@@ -699,15 +750,18 @@ function App() {
 // App Wrapper with Routes
 function AppWrapper() {
   return (
-    <Router>
-      <Routes>
-        <Route path="/login" element={<Login />} />
-        <Route element={<ProtectedRoute />}>
-          <Route path="/" element={<App />} />
-          <Route path="/admin" element={<App />} />
-        </Route>
-      </Routes>
-    </Router>
+    <AuthProvider>
+      <Router basename="/">
+        <Routes>
+          <Route path="/login" element={<Login />} />
+          <Route element={<ProtectedRoute />}>
+            <Route path="/" element={<Navigate to="/admin" replace />} />
+            <Route path="/admin" element={<App />} />
+          </Route>
+          <Route path="*" element={<Navigate to="/login" replace />} />
+        </Routes>
+      </Router>
+    </AuthProvider>
   );
 }
 
