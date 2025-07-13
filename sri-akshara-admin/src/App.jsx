@@ -54,7 +54,7 @@ const Login = () => {
 
     try {
       const response = await axios.post(
-        'https://sriakshara-backend.onrender.com/api/auth/login', 
+        'http://localhost:5000/api/auth/login', 
         credentials
       );
       
