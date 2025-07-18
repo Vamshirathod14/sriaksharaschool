@@ -29,7 +29,7 @@ export default function App() {
 
   const fetchTimetable = async cls => {
     try {
-      const res = await axios.get(`http://localhost:5000/api/exam-timetable/${cls}`);
+      const res = await axios.get(`https://sriakshara-backend.onrender.com/api/exam-timetable/${cls}`);
       const sorted = [...(res.data.subjects || [])].sort((a, b) =>
         new Date(a.date) - new Date(b.date)
       );
