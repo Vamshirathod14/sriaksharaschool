@@ -175,3 +175,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
     revealItems.forEach(item => observer.observe(item));
   });
+  const sparkleContainer = document.querySelector(".events-container");
+  const numberOfSparkles = 25;
+
+  for (let i = 0; i < numberOfSparkles; i++) {
+    const sparkle = document.createElement("div");
+    sparkle.classList.add("sparkle-emoji");
+    sparkle.textContent = "✨";
+    sparkle.style.top = `${Math.random() * 100}%`;
+    sparkle.style.left = `${Math.random() * 100}%`;
+    sparkle.style.animationDelay = `${Math.random() * 3}s`;
+    sparkleContainer.appendChild(sparkle);
+  }

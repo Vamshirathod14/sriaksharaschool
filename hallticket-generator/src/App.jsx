@@ -1,4 +1,3 @@
-// All your original imports
 import { useState, useEffect } from 'react';
 import {
   Container, Typography, Box, Select, MenuItem, Button, Grid
@@ -13,12 +12,14 @@ import '@fortawesome/fontawesome-free/css/all.min.css';
 
 export default function App() {
   const [selectedClass, setSelectedClass] = useState('');
+  const [selectedSection, setSelectedSection] = useState('A');
   const [students, setStudents] = useState([]);
   const [timetable, setTimetable] = useState([]);
   const [announcement, setAnnouncement] = useState('Loading announcements...');
   const [examName, setExamName] = useState('');
 
   const classOptions = ['NURSERY', 'LKG', 'UKG', ...Array.from({ length: 10 }, (_, i) => (i + 1).toString())];
+  const showSectionSelector = ['NURSERY', 'LKG', 'UKG', '1', '2'].includes(selectedClass);
 
   useEffect(() => {
     axios.get('https://sriakshara-backend.onrender.com/api/marquee')
@@ -28,7 +29,7 @@ export default function App() {
 
   const fetchTimetable = async cls => {
     try {
-      const res = await axios.get(`https://sriakshara-backend.onrender.com/api/exam-timetable/${cls}`);
+      const res = await axios.get(`http://localhost:5000/api/exam-timetable/${cls}`);
       const sorted = [...(res.data.subjects || [])].sort((a, b) =>
         new Date(a.date) - new Date(b.date)
       );
@@ -52,16 +53,19 @@ export default function App() {
             name: row.Name?.trim(),
             fatherName: row.FatherName?.trim(),
             class: row.Class?.trim(),
+            section: row.Section?.trim().toUpperCase() || 'A',
             rollNo: row.RollNo?.trim(),
             admissionNo: row.AdmissionNo?.trim(),
           }))
-          .filter(s => s.class === selectedClass);
+          .filter(s => 
+            s.class === selectedClass && 
+            (showSectionSelector ? s.section === selectedSection : true)
+          );
         setStudents(parsed);
       }
     });
   };
 
-  // ✅ UPDATED to support 3 per page
   const generatePDF = async () => {
     const pdf = new jsPDF('p', 'mm', 'a4');
     const margin = 10;
@@ -91,7 +95,7 @@ export default function App() {
       }
     }
 
-    pdf.save(`${selectedClass}_Halltickets.pdf`);
+    pdf.save(`${selectedClass}_${selectedSection}_Halltickets.pdf`);
   };
 
   return (
@@ -204,7 +208,7 @@ export default function App() {
           🏫 Hallticket Generator - Sri Akshara High School
         </Typography>
 
-        <Box sx={{ display: 'flex', gap: 2, mb: 3, flexWrap: 'wrap' }}>
+        <Box sx={{ display: 'flex', gap: 2, mb: 3, flexWrap: 'wrap', alignItems: 'center' }}>
           <Select
             value={selectedClass}
             displayEmpty
@@ -213,12 +217,24 @@ export default function App() {
               fetchTimetable(e.target.value);
               setStudents([]);
             }}
+            sx={{ minWidth: 120 }}
           >
             <MenuItem value=""><em>Select Class</em></MenuItem>
             {classOptions.map(cls => (
               <MenuItem value={cls} key={cls}>{cls}</MenuItem>
             ))}
           </Select>
+
+          {showSectionSelector && (
+            <Select
+              value={selectedSection}
+              onChange={e => setSelectedSection(e.target.value)}
+              sx={{ width: 80 }}
+            >
+              <MenuItem value="A">A</MenuItem>
+              <MenuItem value="B">B</MenuItem>
+            </Select>
+          )}
 
           <Button variant="contained" component="label">
             Upload Student CSV
@@ -252,7 +268,7 @@ export default function App() {
                   <div className="student-info-container">
                     <div className="student-info-row">
                       <div className="student-info-item"><strong>Class:</strong> {student.class}</div>
-                      <div className="student-info-item"><strong>Section:</strong> A</div>
+                      <div className="student-info-item"><strong>Section:</strong> {student.section}</div>
                       <div className="student-info-item"><strong>Name:</strong> {student.name}</div>
                     </div>
                     <div className="student-info-row">
@@ -305,14 +321,12 @@ export default function App() {
   );
 }
 
-// Date formatter
 function formatDate(dateStr) {
   if (!dateStr) return '-';
   const [y, m, d] = dateStr.split('-');
   return `${d}/${m}/${y.slice(-2)}`;
 }
 
-// Time formatter
 function formatTime(timeStr) {
   if (!timeStr) return '-';
   const [hour, minute] = timeStr.split(':');

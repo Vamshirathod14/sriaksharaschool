@@ -1082,6 +1082,56 @@ body {
   color: #999;
   font-size: 1rem;
 }
+.events-container {
+  position: relative;
+  padding: 30px 15px;
+  background-color: #fff;
+  overflow: hidden;
+}
+
+/* Sparkle animation */
+@keyframes sparkle {
+  0%, 100% {
+    opacity: 0.2;
+    transform: scale(1);
+    filter: blur(1px);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.8);
+    filter: blur(2px);
+  }
+}
+
+.sparkle {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  background: red;
+  border-radius: 50%;
+  animation: sparkle 2s infinite;
+  opacity: 0.5;
+  z-index: 2;
+}
+@keyframes twinkle {
+  0%, 100% {
+    opacity: 0;
+    transform: scale(0.8) rotate(0deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.2) rotate(180deg);
+  }
+}
+
+.sparkle-emoji {
+  position: absolute;
+  font-size: 20px;
+  animation: twinkle 2s infinite ease-in-out;
+  pointer-events: none;
+  z-index: 2;
+}
+
 /* General hidden state for scroll-reveal items */
 .reveal {
   opacity: 0;
