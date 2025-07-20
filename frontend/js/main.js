@@ -190,7 +190,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // Fetch GK Question
 async function fetchGKQuestion() {
   try {
-    const response = await fetch('http://localhost:5000/api/gk-question');
+    const response = await fetch('https://sriakshara-backend.onrender.com/api/gk-question');
     const data = await response.json();
     const questionContainer = document.getElementById('gkQuestionContainer');
     const answerElement = document.getElementById('gkAnswer');
