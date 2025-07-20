@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const GKQuestion = require('../models/gkQuestion');
+const GKQuestion = require('../models/gkQuestions');
 
 // Get current GK question
 router.get('/', async (req, res) => {
