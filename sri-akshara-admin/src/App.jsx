@@ -334,7 +334,7 @@ function App() {
 const fetchCurrentGKQuestion = async () => {
   try {
     setLoading(prev => ({ ...prev, gkQuestion: true }));
-    const { data } = await axios.get('http://localhost:5000/api/gk-question');
+    const { data } = await axios.get('https://sriakshara-backend.onrender.com/api/gk-question');
     if (data) {
       setGKQuestion(data.question || '');
       setGKAnswer(data.answer || '');
@@ -745,7 +745,7 @@ const fetchCurrentGKQuestion = async () => {
       e.preventDefault();
       try {
         setLoading(prev => ({ ...prev, gkQuestion: true }));
-        await axios.post('http://localhost:5000/api/gk-question', {
+        await axios.post('https://sriakshara-backend.onrender.com/api/gk-question', {
           question: gkQuestion,
           answer: gkAnswer
         });
