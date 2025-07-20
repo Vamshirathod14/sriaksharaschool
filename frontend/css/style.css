@@ -1148,3 +1148,147 @@ body {
   visibility: visible;
   pointer-events: auto;
 }
+/* GK Question Section - Attractive Design */
+.gk-question-section {
+  background: linear-gradient(135deg, #f5f7fa 0%, #e4e8eb 100%);
+  padding: 40px 0;
+  margin: 30px 0;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  box-shadow: 0 8px 32px rgba(31, 38, 135, 0.05);
+  position: relative;
+  overflow: hidden;
+}
+
+.gk-question-section::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 5px;
+  background: linear-gradient(90deg, #1976d2, #4caf50);
+}
+
+.gk-container {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 0 20px;
+  position: relative;
+}
+
+.gk-card {
+  background: white;
+  padding: 30px;
+  border-radius: 12px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+  border: 1px solid rgba(0, 0, 0, 0.05);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.gk-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.1);
+}
+
+.gk-card .question {
+  font-size: 1.3rem;
+  margin-bottom: 20px;
+  color: #2c3e50;
+  font-weight: 600;
+  line-height: 1.5;
+  position: relative;
+  padding-left: 25px;
+}
+
+.gk-card .question::before {
+  content: "❓";
+  position: absolute;
+  left: 0;
+  top: 2px;
+  font-size: 1.1rem;
+}
+
+.show-answer {
+  background: linear-gradient(135deg, #1976d2 0%, #2196f3 100%);
+  color: white;
+  border: none;
+  padding: 12px 24px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  box-shadow: 0 4px 6px rgba(25, 118, 210, 0.2);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.show-answer:hover {
+  background: linear-gradient(135deg, #1565c0 0%, #1e88e5 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 12px rgba(25, 118, 210, 0.3);
+}
+
+.show-answer:active {
+  transform: translateY(0);
+}
+
+.gk-card .answer {
+  margin-top: 20px;
+  padding: 15px;
+  background-color: #f8f9fa;
+  border-left: 4px solid #4caf50;
+  border-radius: 0 6px 6px 0;
+  display: none;
+  font-size: 1.1rem;
+  line-height: 1.6;
+  color: #34495e;
+  position: relative;
+  animation: fadeIn 0.5s ease;
+}
+
+.gk-card .answer::before {
+  content: "💡";
+  position: absolute;
+  left: -30px;
+  top: 15px;
+  font-size: 1.2rem;
+}
+
+.gk-card .answer.show {
+  display: block;
+}
+
+/* Sparkle effect */
+.gk-sparkle {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  background: #fff;
+  border-radius: 50%;
+  box-shadow: 0 0 10px 2px rgba(255, 255, 255, 0.8);
+  opacity: 0;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .gk-card {
+    padding: 20px;
+  }
+  
+  .gk-card .question {
+    font-size: 1.1rem;
+    padding-left: 20px;
+  }
+  
+  .show-answer {
+    padding: 10px 20px;
+  }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}

@@ -187,3 +187,75 @@ document.addEventListener("DOMContentLoaded", () => {
     sparkle.style.animationDelay = `${Math.random() * 3}s`;
     sparkleContainer.appendChild(sparkle);
   }
+  // Fetch GK Question
+async function fetchGKQuestion() {
+  try {
+    const response = await fetch('http://localhost:5000/api/gk-question');
+    const data = await response.json();
+    const questionContainer = document.getElementById('gkQuestionContainer');
+    const answerElement = document.getElementById('gkAnswer');
+    
+    if (data.question) {
+      questionContainer.querySelector('.question').textContent = data.question;
+      answerElement.textContent = data.answer || 'No answer provided';
+    } else {
+      questionContainer.querySelector('.question').textContent = 'No question for today. Check back later!';
+      document.getElementById('showAnswerBtn').style.display = 'none';
+    }
+  } catch (error) {
+    console.error('Error fetching GK question:', error);
+    document.getElementById('gkQuestionContainer').querySelector('.question').textContent = 
+      'Failed to load question. Please try again later.';
+  }
+}
+
+// Show answer button handler
+document.getElementById('showAnswerBtn')?.addEventListener('click', function() {
+  const answerElement = document.getElementById('gkAnswer');
+  answerElement.classList.toggle('show');
+  this.textContent = answerElement.classList.contains('show') ? 'Hide Answer' : 'Show Answer';
+});
+
+// Call this when page loads
+document.addEventListener('DOMContentLoaded', () => {
+  fetchGKQuestion();
+  // ... your existing code
+});
+// Add sparkle animation
+function animateSparkles() {
+  const sparkles = document.querySelectorAll('.gk-sparkle');
+  sparkles.forEach(sparkle => {
+    // Random delay
+    const delay = Math.random() * 3;
+    sparkle.style.animationDelay = `${delay}s`;
+    
+    // Random duration
+    const duration = 2 + Math.random() * 3;
+    sparkle.style.animationDuration = `${duration}s`;
+    
+    // Random size
+    const size = 3 + Math.random() * 5;
+    sparkle.style.width = `${size}px`;
+    sparkle.style.height = `${size}px`;
+    
+    // Add animation
+    sparkle.style.animation = 'sparkleAnim 2s infinite alternate';
+  });
+}
+
+// Add this CSS for sparkle animation
+const style = document.createElement('style');
+style.textContent = `
+  @keyframes sparkleAnim {
+    0% { opacity: 0; transform: scale(0.5); }
+    50% { opacity: 1; transform: scale(1); }
+    100% { opacity: 0; transform: scale(0.5); }
+  }
+`;
+document.head.appendChild(style);
+
+// Call when page loads
+document.addEventListener('DOMContentLoaded', () => {
+  animateSparkles();
+  // ... your existing code
+});

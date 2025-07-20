@@ -13,12 +13,14 @@ const bonafideRoutes = require('./routes/bonafides');
 const serialRoutes = require('./routes/serialRoutes');
 const smsRoutes = require('./routes/smsRoutes');
 const authRoutes = require('./routes/authRoutes');
+const gkQuestionRoutes = require('./routes/gkQuestion');
 
 const app = express();
 app.use(cors());
 app.use(express.json());
 
 // Middleware
+app.use('/api/gk-question', gkQuestionRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api', smsRoutes);
 app.use('/api/serial', serialRoutes);

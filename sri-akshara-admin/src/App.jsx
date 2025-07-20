@@ -18,6 +18,7 @@ import {
   Save as SaveIcon,
   Logout as LogoutIcon
 } from '@mui/icons-material';
+import QuestionAnswerIcon from '@mui/icons-material/QuestionAnswer';
 import './App.css';
 
 // Create Auth Context
@@ -189,6 +190,10 @@ function App() {
   const [images, setImages] = useState([]);
   const [imageFile, setImageFile] = useState(null);
   const [imagePreview, setImagePreview] = useState('');
+
+  //Gk Question
+  const [gkQuestion, setGKQuestion] = useState('');
+  const [gkAnswer, setGKAnswer] = useState('');
   
   // Exam Timetable
   const [selectedClass, setSelectedClass] = useState('');
@@ -212,7 +217,7 @@ function App() {
   /* ---------- loading & notifications ---------- */
   const [loading, setLoading] = useState({
     marquee: false, images: false, examTimetable: false, 
-    deleteTimetable: false, events: false
+    deleteTimetable: false, events: false,gkQuestion: false
   });
   const [snackbar, setSnackbar] = useState({
     open: false, message: '', severity: 'success'
@@ -227,6 +232,7 @@ function App() {
     fetchMarquee(); 
     fetchImages(); 
     fetchEvents();
+    fetchCurrentGKQuestion(); 
   }, [isAuthenticated, navigate]);
 
   /* ---------- authentication functions ---------- */
@@ -324,7 +330,21 @@ function App() {
       setLoading(p => ({ ...p, images: false })); 
     }
   };
-
+/* ----gk question */
+const fetchCurrentGKQuestion = async () => {
+  try {
+    setLoading(prev => ({ ...prev, gkQuestion: true }));
+    const { data } = await axios.get('http://localhost:5000/api/gk-question');
+    if (data) {
+      setGKQuestion(data.question || '');
+      setGKAnswer(data.answer || '');
+    }
+  } catch (err) {
+    showSnack('Failed to load current GK question', 'error');
+  } finally {
+    setLoading(prev => ({ ...prev, gkQuestion: false }));
+  }
+};
   /* ---------- exam timetable functions ---------- */
   const addRow = () =>
     setExamSubjects(s => [...s, { date: '', subject: '', startTime: '', endTime: '' }]);
@@ -451,6 +471,7 @@ function App() {
             <Tab icon={<ImageIcon />} label="Gallery" />
             <Tab icon={<ExamIcon />} label="Exam Timetable" />
             <Tab icon={<EventIcon />} label="Events" />
+            <Tab icon={<QuestionAnswerIcon />} label="GK Question" />
           </Tabs>
         </Paper>
 
@@ -714,7 +735,56 @@ function App() {
               </Button>
             </Box>
           </Paper>
+        
         )}
+        {/*Add the GK Question tab content*/}
+ {activeTab === 4 && (
+  <Paper elevation={3} sx={{ p: 3 }}>
+    <Typography variant="h5" sx={{ mb: 2 }}><QuestionAnswerIcon /> Daily GK Question</Typography>
+    <Box component="form" onSubmit={async (e) => {
+      e.preventDefault();
+      try {
+        setLoading(prev => ({ ...prev, gkQuestion: true }));
+        await axios.post('http://localhost:5000/api/gk-question', {
+          question: gkQuestion,
+          answer: gkAnswer
+        });
+        showSnack('GK Question updated!');
+      } catch (err) {
+        showSnack('Error saving question', 'error');
+      } finally {
+        setLoading(prev => ({ ...prev, gkQuestion: false }));
+      }
+    }}>
+      <TextField
+        fullWidth
+        label="Question"
+        value={gkQuestion}
+        onChange={(e) => setGKQuestion(e.target.value)}
+        sx={{ mb: 2 }}
+        multiline
+        rows={2}
+      />
+      <TextField
+        fullWidth
+        label="Answer"
+        value={gkAnswer}
+        onChange={(e) => setGKAnswer(e.target.value)}
+        sx={{ mb: 2 }}
+        multiline
+        rows={3}
+      />
+      <Button 
+        type="submit" 
+        variant="contained" 
+        startIcon={loading.gkQuestion ? <CircularProgress size={20} /> : <SaveIcon />}
+        disabled={loading.gkQuestion}
+      >
+        {loading.gkQuestion ? 'Saving...' : 'Save Question'}
+      </Button>
+    </Box>
+  </Paper>
+)}
       </Container>
 
       {/* Delete Confirmation Dialog */}
