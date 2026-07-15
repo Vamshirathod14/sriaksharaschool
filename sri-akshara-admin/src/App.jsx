@@ -197,10 +197,16 @@ function App() {
   
   // Exam Timetable
   const [selectedClass, setSelectedClass] = useState('');
-  const examTypes = [
-    'Formative 1', 'Formative 2', 'Formative 3', 'Formative 4',
-    'Pre Summative 1', 'Summative 1', 'Pre Summative 2', 'Summative 2'
-  ];
+   const examTypes = [
+  'Formative Assessment - 1',
+  'Formative Assessment - 2',
+  'Formative Assessment - 3',
+  'Formative Assessment - 4',
+  'Pre Summative Assessment - 1',
+  'Summative Assessment - 1',
+  'Pre Summative Assessment - 2',
+  'Summative Assessment - 2'
+];
   const [examType, setExamType] = useState('');
   const [examSubjects, setExamSubjects] = useState([
     { date: '', subject: '', startTime: '', endTime: '' }
