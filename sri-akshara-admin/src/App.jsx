@@ -40,7 +40,7 @@ const AuthProvider = ({ children }) => {
       }
 
       try {
-        await axios.get('https://sriakshara-backend.onrender.com/api/auth/verify', {
+        await axios.get('https://sriakshara-backend-edkl.onrender.com/api/auth/verify', {
           headers: { Authorization: `Bearer ${token}` }
         });
         setAuthState({ isAuthenticated: true, isLoading: false });
@@ -111,7 +111,7 @@ const Login = () => {
 
     try {
       const response = await axios.post(
-        'https://sriakshara-backend.onrender.com/api/auth/login', 
+        'https://sriakshara-backend-edkl.onrender.com/api/auth/login', 
         credentials
       );
       
@@ -252,7 +252,7 @@ function App() {
   const fetchMarquee = async () => {
     try {
       setLoading(p => ({ ...p, marquee: true }));
-      const { data } = await axios.get('https://sriakshara-backend.onrender.com/api/marquee');
+      const { data } = await axios.get('https://sriakshara-backend-edkl.onrender.com/api/marquee');
       setMarqueeText(data.text);
     } catch { showSnack('Failed to load marquee', 'error'); }
     finally { setLoading(p => ({ ...p, marquee: false })); }
@@ -262,7 +262,7 @@ function App() {
     e.preventDefault();
     try {
       setLoading(p => ({ ...p, marquee: true }));
-      await axios.post('https://sriakshara-backend.onrender.com/api/marquee', { text: marqueeText });
+      await axios.post('https://sriakshara-backend-edkl.onrender.com/api/marquee', { text: marqueeText });
       showSnack('Marquee updated!');
     } catch { showSnack('Error saving marquee', 'error'); }
     finally { setLoading(p => ({ ...p, marquee: false })); }
@@ -289,7 +289,7 @@ function App() {
   const fetchImages = async () => {
     try {
       setLoading(p => ({ ...p, images: true }));
-      const { data } = await axios.get('https://sriakshara-backend.onrender.com/api/images');
+      const { data } = await axios.get('https://sriakshara-backend-edkl.onrender.com/api/images');
       setImages(data);
     } catch { showSnack('Failed to load images', 'error'); }
     finally { setLoading(p => ({ ...p, images: false })); }
@@ -307,7 +307,7 @@ function App() {
       const fd = new FormData(); 
       fd.append('image', imageFile);
       
-      await axios.post('https://sriakshara-backend.onrender.com/api/images', fd, {
+      await axios.post('https://sriakshara-backend-edkl.onrender.com/api/images', fd, {
         headers: { 'Content-Type': 'multipart/form-data' }
       });
       
@@ -326,7 +326,7 @@ function App() {
   const deleteImage = async id => {
     try {
       setLoading(p => ({ ...p, images: true }));
-      await axios.delete(`https://sriakshara-backend.onrender.com/api/images/${id}`);
+      await axios.delete(`https://sriakshara-backend-edkl.onrender.com/api/images/${id}`);
       setImages(images.filter(i => i._id !== id));
       showSnack('Image deleted');
     } catch (err) { 
@@ -340,7 +340,7 @@ function App() {
 const fetchCurrentGKQuestion = async () => {
   try {
     setLoading(prev => ({ ...prev, gkQuestion: true }));
-    const { data } = await axios.get('https://sriakshara-backend.onrender.com/api/gk-question');
+    const { data } = await axios.get('https://sriakshara-backend-edkl.onrender.com/api/gk-question');
     if (data) {
       setGKQuestion(data.question || '');
       setGKAnswer(data.answer || '');
@@ -359,7 +359,7 @@ const fetchCurrentGKQuestion = async () => {
     e.preventDefault();
     try {
       setLoading(p => ({ ...p, examTimetable: true }));
-      const response = await axios.post('https://sriakshara-backend.onrender.com/api/exam-timetable', {
+      const response = await axios.post('https://sriakshara-backend-edkl.onrender.com/api/exam-timetable', {
         class: selectedClass, 
         examType, 
         subjects: examSubjects
@@ -378,7 +378,7 @@ const fetchCurrentGKQuestion = async () => {
     if (!cls) return;
     try {
       setLoading(p => ({ ...p, examTimetable: true }));
-      const { data } = await axios.get(`https://sriakshara-backend.onrender.com/api/exam-timetable/${cls}`);
+      const { data } = await axios.get(`https://sriakshara-backend-edkl.onrender.com/api/exam-timetable/${cls}`);
       if (data) {
         setCurrentTimetableId(data._id);
         setExamType(data.examType || '');
@@ -399,7 +399,7 @@ const fetchCurrentGKQuestion = async () => {
     if (!currentTimetableId) return;
     try {
       setLoading(p => ({ ...p, deleteTimetable: true }));
-      await axios.delete(`https://sriakshara-backend.onrender.com/api/exam-timetable/${currentTimetableId}`);
+      await axios.delete(`https://sriakshara-backend-edkl.onrender.com/api/exam-timetable/${currentTimetableId}`);
       showSnack('Timetable deleted successfully');
       setCurrentTimetableId(null);
       setExamType('');
@@ -416,7 +416,7 @@ const fetchCurrentGKQuestion = async () => {
   const fetchEvents = async () => {
     try {
       setLoading(p => ({ ...p, events: true }));
-      const { data } = await axios.get('https://sriakshara-backend.onrender.com/api/events');
+      const { data } = await axios.get('https://sriakshara-backend-edkl.onrender.com/api/events');
       if (data && data.length > 0) {
         const filledEvents = [...data];
         while (filledEvents.length < 2) {
@@ -432,7 +432,7 @@ const fetchCurrentGKQuestion = async () => {
     e.preventDefault();
     try {
       setLoading(p => ({ ...p, events: true }));
-      await axios.post('https://sriakshara-backend.onrender.com/api/events', { events });
+      await axios.post('https://sriakshara-backend-edkl.onrender.com/api/events', { events });
       showSnack('Events updated!');
     } catch { showSnack('Error saving events', 'error'); }
     finally { setLoading(p => ({ ...p, events: false })); }
