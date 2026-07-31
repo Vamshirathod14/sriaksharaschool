@@ -22,14 +22,14 @@ export default function App() {
   const showSectionSelector = ['NURSERY', 'LKG', 'UKG', '1', '2'].includes(selectedClass);
 
   useEffect(() => {
-    axios.get('https://sriakshara-backend.onrender.com/api/marquee')
+    axios.get('https://sriakshara-backend-edkl.onrender.com/api/marquee')
       .then(res => setAnnouncement(res.data.text || 'Admissions Open for 2024–25 | Contact: 8801919395'))
       .catch(() => setAnnouncement('Admissions Open for 2024–25 | Contact: 8801919395'));
   }, []);
 
   const fetchTimetable = async cls => {
     try {
-      const res = await axios.get(`https://sriakshara-backend.onrender.com/api/exam-timetable/${cls}`);
+      const res = await axios.get(`https://sriakshara-backend-edkl.onrender.com/api/exam-timetable/${cls}`);
       const sorted = [...(res.data.subjects || [])].sort((a, b) =>
         new Date(a.date) - new Date(b.date)
       );
