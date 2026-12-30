@@ -19,7 +19,7 @@ function StudentForm() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      await axios.post('http://localhost:5000/api/students', student);
+      await axios.post('https://sriakshara-backend.onrender.com/api/students', student);
       setMessage('Student added successfully!');
       setStudent({
         name: '',
@@ -43,7 +43,7 @@ function StudentForm() {
           return { name, fatherName, rollNumber, className, phoneNumber };
         });
       
-      await axios.post('http://localhost:5000/api/students/bulk', studentsArray);
+      await axios.post('https://sriakshara-backend.onrender.com/api/students/bulk', studentsArray);
       setMessage('Bulk students added successfully!');
       setBulkData('');
     } catch (error) {

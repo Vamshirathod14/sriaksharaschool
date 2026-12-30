@@ -9,7 +9,7 @@ function BulkSMS() {
     e.preventDefault();
     try {
       setStatus('Sending...');
-      await axios.post('http://localhost:5000/api/sms/bulk', { message });
+      await axios.post('https://sriakshara-backend.onrender.com/api/sms/bulk', { message });
       setStatus('Bulk SMS sent successfully!');
       setMessage('');
     } catch (error) {

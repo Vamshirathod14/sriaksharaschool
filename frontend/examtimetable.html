@@ -174,7 +174,7 @@
       return `${endpoint}?t=${timestamp}`;
     }
 
-    fetch(getApiUrl('https://sriakshara-backend-edkl.onrender.com/api/marquee'))
+    fetch(getApiUrl('https://sriakshara-backend.onrender.com/api/marquee'))
       .then(res => res.json())
       .then(data => {
         document.getElementById('liveMarquee').textContent = data.text || 'Admissions Open for 2024–25 | Contact: 8801919395';
@@ -194,7 +194,7 @@
 
       try {
         // Add cache busting to ensure fresh data
-        const res = await fetch(getApiUrl(`https://sriakshara-backend-edkl.onrender.com/api/exam-timetable/${cls}`));
+        const res = await fetch(getApiUrl(`https://sriakshara-backend.onrender.com/api/exam-timetable/${cls}`));
         
         if (!res.ok) {
           throw new Error('Network response was not ok');

@@ -12,7 +12,7 @@ function ClassSMS() {
   useEffect(() => {
     const fetchClasses = async () => {
       try {
-        const response = await axios.get('http://localhost:5000/api/students/classes');
+        const response = await axios.get('https://sriakshara-backend.onrender.com/api/students/classes');
         setClasses(response.data);
       } catch (error) {
         console.error('Error fetching classes:', error);
@@ -27,7 +27,7 @@ function ClassSMS() {
     setSelectedStudents([]); // Reset selected students when class changes
     if (className) {
       try {
-        const response = await axios.get(`http://localhost:5000/api/students/class/${className}`);
+        const response = await axios.get(`https://sriakshara-backend.onrender.com/api/students/class/${className}`);
         setStudents(response.data);
       } catch (error) {
         console.error('Error fetching students:', error);
@@ -65,7 +65,7 @@ function ClassSMS() {
 
       // Send SMS to each recipient
       const sendPromises = recipients.map(student => {
-        return axios.post('http://localhost:5000/api/sms/send', {
+        return axios.post('https://sriakshara-backend.onrender.com/api/sms/send', {
           phoneNumber: student.phoneNumber,
           message: message
         });

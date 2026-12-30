@@ -118,7 +118,7 @@ function formatEventDate(dateStr) {
   }
 
   function loadEvents() {
-    fetch('https://sriakshara-backend-edkl.onrender.com/api/events')
+    fetch('https://sriakshara-backend.onrender.com/api/events')
       .then(res => res.json())
       .then(events => {
         const container = document.getElementById('eventsContainer');
@@ -190,7 +190,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // Fetch GK Question
 async function fetchGKQuestion() {
   try {
-    const response = await fetch('https://sriakshara-backend-edkl.onrender.com/api/gk-question');
+    const response = await fetch('https://sriakshara-backend.onrender.com/api/gk-question');
     const data = await response.json();
     const questionContainer = document.getElementById('gkQuestionContainer');
     const answerElement = document.getElementById('gkAnswer');
